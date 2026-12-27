@@ -1,0 +1,19 @@
+docs/design-rules/decisions.md
+  s_7517b138edba4b::t_a636d07474f97c 12,17-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3c7c0330a8bd71893aaaf32dbc33380f39aa8c48",
+  "prompts": {},
+  "sessions": {
+    "s_7517b138edba4b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2b935-2fb4-78d0-afb3-ad4bb2570c78",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "juanantoniofm <juanantoniofm.11@gmail.com>"
+    }
+  }
+}
