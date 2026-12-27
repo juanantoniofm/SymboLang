@@ -1,0 +1,23 @@
+README.md
+  s_0840a391e9bbcb::t_2a5c2fd9c34928 13,20,23-25,28,46,56-61,71-101
+public/js/showcase.js
+  s_0840a391e9bbcb::t_56a75dcd4d1f38 8
+scripts/dist.mjs
+  s_0840a391e9bbcb::t_cb3286090636c1 1-38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "78f2235c1e1870fcfe6b0547c05a48e44444eedc",
+  "prompts": {},
+  "sessions": {
+    "s_0840a391e9bbcb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "60924be5-3dcf-4fc6-9dc7-2a924ff16538",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "juanantoniofm <juanantoniofm.11@gmail.com>"
+    }
+  }
+}
