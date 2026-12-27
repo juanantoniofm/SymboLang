@@ -1,0 +1,29 @@
+.gitignore
+  s_0840a391e9bbcb::t_fb02ac420920e5 15-18
+Makefile
+  s_0840a391e9bbcb::t_ad3f3cf3194f80 3,14-22
+foundry/SPEC.md
+  s_0840a391e9bbcb::t_5887e7845520e1 108
+foundry/build_symbolang.py
+  s_0840a391e9bbcb::t_b9fc1a761fc6b5 3,72-74,1081,1355,1358-1359,1375,1386
+foundry/loved_geo.py
+  s_0840a391e9bbcb::t_8ac23dc7845e3c 2
+foundry/proof_loved.py
+  s_0840a391e9bbcb::t_907cd41bc928c5 9,53,88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0e581feb4c4b9e76b761a4a533a1dad634db0b58",
+  "prompts": {},
+  "sessions": {
+    "s_0840a391e9bbcb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "60924be5-3dcf-4fc6-9dc7-2a924ff16538",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "juanantoniofm <juanantoniofm.11@gmail.com>"
+    }
+  }
+}
