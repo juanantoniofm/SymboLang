@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help up down fondue proof emblems trace
+.PHONY: help up down fondue proof emblems trace ps logs build
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}'
@@ -22,3 +22,12 @@ emblems: ## Split archive emblem sheets into 27 PNGs (archive/emblems)
 
 trace: ## Trace archive/emblems/*.png to SVG (archive/emblems/svg)
 	uv run --with pillow --with numpy --with potracer python foundry/trace_emblems.py
+
+ps: ## Show the stack
+	docker compose ps
+
+logs: ## Show the last log lines of the stack
+	docker compose logs --tail=40
+
+build: ## Build the stack images
+	docker compose build
