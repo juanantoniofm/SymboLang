@@ -1,0 +1,683 @@
+# SymboLang design rules. Source of truth: edit this file, then run docs/design-rules/run.sh build.
+version: "0.1"
+dsl: symbolang-design-rules
+rules:
+  - id: hero-dominance
+    name: One thing leads the eye
+    family: hierarchy
+    meaning: A composition reads in one glance when one layer clearly outweighs every other. Equal-weight layers
+      compete, so the eye has nowhere to land.
+    mined: "Shipped starters: 4 of 10 have a single dominant layer (ratio 3 to 9); the v1 'Surprise me' median is
+      4.1 but p10 is 1.5, which is where its weak results come from."
+    weight: 1.5
+    params:
+      ratio:
+        min: 1.6
+        max: 4
+        def: 2.2
+    measure: heroDominance
+    want:
+      min: ratio
+    gen:
+      - op: role
+        as: hero
+        size:
+          - 0.5
+          - 0.8
+  - id: ink-band
+    name: Enough ink, not a wall
+    family: weight
+    meaning: "The share of the canvas that carries ink sets the mood: too little looks like scattered specks, too
+      much loses the figure to the ground."
+    mined: "v1 'Surprise me' median is 0.03 (p90 0.05): the subject is too small. Starters sit at 0.02 to 0.06 but
+      their layers touch and share a centre, which a scatter does not."
+    weight: 1.5
+    params:
+      lo:
+        min: 0.05
+        max: 0.12
+        def: 0.07
+      hi:
+        min: 0.35
+        max: 0.6
+        def: 0.5
+    measure: inkShare
+    want:
+      min: lo
+      max: hi
+    gen:
+      - op: fit
+        measure: inkShare
+        to:
+          - $lo
+          - $hi
+        scale: hero
+        pow: 0.5
+  - id: breathing-room
+    name: The subject stays off the edge
+    family: frame
+    meaning: A margin around the subject shows it was placed, not cropped. Patterns and photos may bleed; the
+      subject may not.
+    weight: 1
+    params:
+      m:
+        min: 0.02
+        max: 0.1
+        def: 0.04
+    measure: margin
+    want:
+      min: m
+    gen:
+      - op: fit
+        measure: inkShare
+        to:
+          - 0
+          - 1
+        scale: hero
+        margin: $m
+  - id: centre-of-mass
+    name: Weight sits near the middle
+    family: balance
+    meaning: The centroid of the ink is the visual fulcrum. Close to the centre reads as stable; far from it reads
+      as tension (use deliberately, not by accident).
+    mined: "Starters: centroid offset 0.00 to 0.12 for 9 of 10 (the badge row is the exception)."
+    weight: 1
+    params:
+      b:
+        min: 0.04
+        max: 0.15
+        def: 0.08
+    measure: balance
+    want:
+      max: b
+    gen:
+      - op: role
+        as: hero
+        at: center
+  - id: value-contrast
+    name: The subject is legible
+    family: colour
+    meaning: Luminance contrast between the subject and what is behind it, after opacity. Colour alone does not
+      carry shape; value does.
+    weight: 1
+    params:
+      c:
+        min: 2.5
+        max: 5
+        def: 3.5
+    select:
+      a: role=hero
+    measure: contrast(a)
+    want:
+      min: c
+    gen:
+      - op: role
+        as: hero
+        color:
+          oneOf:
+            - accent
+            - ink
+        opacity:
+          - 0.9
+          - 1
+  - id: silhouette-economy
+    name: Few distinct silhouettes
+    family: vocabulary
+    meaning: Each distinct shape is a new word the viewer must learn. Repeating a few silhouettes makes a visual
+      language; five different ones make a pile.
+    mined: "Starters use 1 to 3 distinct shapes (logos: 2 to 3, tags: 3). v1 'Surprise me' median is 4, p90 is 5."
+    weight: 1
+    params:
+      s:
+        min: 2
+        max: 4
+        def: 3
+        step: 1
+    measure: silhouettes
+    want:
+      max: s
+  - id: angle-curve-contrast
+    name: Angles against curves
+    family: contrast
+    meaning: A layer made of straight edges and corners next to a layer made of smooth curves reads as two
+      different materials. The effect is strongest when the gap in angularity is large. Either layer may be
+      the angular one.
+    formula: angularity = share of the total turning angle that sits in corners above 25 degrees. gap =
+      |angularity(bg) - angularity(hero)| >= g
+    weight: 1.5
+    params:
+      g:
+        min: 0.35
+        max: 0.8
+        def: 0.5
+      flip:
+        oneOf:
+          - 0
+          - 1
+      hi:
+        min: 0.8
+        max: 1
+        def: 0.85
+      lo:
+        min: 0.1
+        max: 0.5
+        def: 0.3
+    select:
+      a: role=bg
+      b: role=hero
+    measure: abs(ang(a) - ang(b))
+    want:
+      min: g
+    gen:
+      - op: role
+        as: bg
+        kinds:
+          - pattern
+        cover: true
+        color: dim
+        opacity:
+          - 0.14
+          - 0.3
+        where: ang>=$hi
+        when: flip == 0
+      - op: role
+        as: hero
+        where: ang<=$lo
+        when: flip == 0
+      - op: role
+        as: bg
+        kinds:
+          - pattern
+        cover: true
+        color: dim
+        opacity:
+          - 0.14
+          - 0.3
+        where: ang<=$lo
+        when: flip == 1
+      - op: role
+        as: hero
+        where: ang>=$hi
+        when: flip == 1
+  - id: grain-ratio
+    name: Fine texture, bold subject
+    family: contrast
+    meaning: "Detail at a small scale behind a figure at a large scale gives depth: the texture is read as a
+      surface, the subject as an object. The grain is the mean element size (square root of ink area per
+      connected piece)."
+    formula: grain(layer) = sqrt(ink area / connected pieces) * size / canvas short side. ratio = grain(hero) /
+      grain(bg) >= r
+    weight: 1
+    params:
+      r:
+        min: 2
+        max: 6
+        def: 3
+      gb:
+        min: 0.03
+        max: 0.07
+        def: 0.05
+      gh:
+        min: 0.1
+        max: 0.3
+        def: 0.15
+    select:
+      a: role=bg
+      b: role=hero
+    measure: grain(b) / max(grain(a), 0.001)
+    want:
+      min: r
+    gen:
+      - op: role
+        as: bg
+        kinds:
+          - pattern
+        cover: true
+        color: dim
+        opacity:
+          - 0.14
+          - 0.3
+        where: ugrain<=$gb
+      - op: role
+        as: hero
+        where: ugrain>=$gh
+  - id: equidistant-array
+    name: Round things in an even row make a pattern
+    family: rhythm
+    meaning: "Three or more copies of a rounded shape at equal spacing stop being objects and become a rhythm.
+      Equal spacing is the whole point: the coefficient of variation of nearest-neighbour distance must be
+      small."
+    formula: spacingCV = stddev(nn distance) / mean(nn distance) over copies of the same shape and size; want
+      spacingCV <= cv with at least 3 copies and angularity <= roundMax
+    weight: 1.5
+    params:
+      cv:
+        min: 0.02
+        max: 0.1
+        def: 0.05
+      roundMax:
+        min: 0.4
+        max: 0.7
+        def: 0.65
+      shape:
+        oneOf:
+          - line
+          - ring
+      n:
+        min: 4
+        max: 8
+        def: 6
+        step: 1
+      dir:
+        oneOf:
+          - 0
+          - 60
+          - 120
+      step:
+        min: 2
+        max: 4
+        def: 3
+        step: 1
+      ext:
+        min: 0.12
+        max: 0.2
+        def: 0.16
+    select:
+      a: ang<=$roundMax
+    measure: if(count(group(a)) >= 3, spacingCV(a), NA)
+    want:
+      max: cv
+    gen:
+      - op: array
+        shape: $shape
+        n: $n
+        dir: $dir
+        step: $step
+        extent: $ext
+        radius:
+          - 0.27
+          - 0.34
+        where: ang<=$roundMax
+        kinds:
+          - piece
+        behind: true
+  - id: glyph-mask-photo
+    name: A heavy character as a window onto a photo
+    family: texture
+    meaning: A font character with a large share of ink inside its bounding box, filled with a raster image, gives
+      a legible silhouette with a rich interior. Thin characters make a mask with too little photo showing.
+    formula: coverage = ink area / bounding-box area of the mask shape. want coverage >= c
+    weight: 1.5
+    params:
+      c:
+        min: 0.3
+        max: 0.7
+        def: 0.4
+      sz:
+        min: 0.55
+        max: 0.9
+        def: 0.7
+    select:
+      a: masked=1,photo=1
+    measure: cov(a)
+    want:
+      min: c
+    gen:
+      - op: maskphoto
+        kinds:
+          - emb
+          - letter
+        where: cov>=$c
+        size: $sz
+  - id: related-turn
+    name: Twins turned by a related angle
+    family: angle
+    meaning: Two copies of one shape, one turned by a multiple of 15 degrees (and not by a whole symmetry period),
+      interleave into a new figure with the same grid of angles. Turning by 0 hides the copy; turning by an
+      unrelated angle looks wrong.
+    formula: offset = (rot_b - rot_a) mod (360 / symmetry order of a). want step(offset, 15) = 0 and offset >= 10
+    weight: 1.5
+    params:
+      turn:
+        oneOf:
+          - 15
+          - 30
+      blend:
+        oneOf:
+          - normal
+          - normal
+          - screen
+          - difference
+    select:
+      a: role=hero
+      b: role=accent
+    measure: if(centerDist(a, b) <= 0.12 && sameRef(a, b) == 1, step(offset(a, b), 15) + if(offset(a, b) < 10, 15,
+      0), NA)
+    want:
+      max: 1
+    gen:
+      - op: twin
+        of: hero
+        turn: $turn
+        color: other
+        opacity:
+          - 0.55
+          - 0.95
+        blend: $blend
+  - id: twin-hue
+    name: Overlapping twins differ in colour
+    family: colour
+    meaning: When two copies overlap, a shared colour fuses them into a blob. A different hue or a different
+      lightness keeps both outlines readable.
+    weight: 1
+    params:
+      d:
+        min: 0.15
+        max: 0.5
+        def: 0.3
+    select:
+      a: role=hero
+      b: role=accent
+      where: visible_overlap(a, b) > 0.1
+    measure: if(sameRef(a, b) == 1, max(hueDiff(a, b) * 2, lumDiff(a, b) * 2), NA)
+    want:
+      min: d
+    gen:
+      - op: twin
+        of: hero
+        turn: 30
+        color: other
+        opacity:
+          - 0.7
+          - 1
+  - id: six-fold-harmony
+    name: Hexagon and six-fold shapes agree
+    family: angle
+    meaning: Shapes with 6-fold or 12-fold symmetry share one angle grid (multiples of 30 degrees). Stacked on one
+      centre, rotated by 0 or 30, they interlock instead of clashing.
+    formula: sym(a) and sym(b) both divisible by 6 (sixfold = 1; 8 is not), different shapes, same centre; want
+      step(turn(a,b), 30) = 0
+    weight: 1.5
+    params:
+      turn:
+        oneOf:
+          - 0
+          - 30
+      q:
+        min: 0.5
+        max: 0.9
+        def: 0.7
+    select:
+      a: role=hero,sixfold=1
+      b: role=accent,sixfold=1
+    measure: if(centerDist(a, b) <= 0.12 && sameRef(a, b) == 0, step(turn(a, b), 30), NA)
+    want:
+      max: 1
+    gen:
+      - op: role
+        as: hero
+        kinds:
+          - piece
+        where: sixfold=1
+      - op: nest
+        of: hero
+        n: 1
+        ratio: $q
+        turn: $turn
+        kinds:
+          - piece
+        where:
+          - sixfold=1
+          - ref!=@hero.ref
+        color: accent2
+        opacity:
+          - 0.7
+          - 1
+  - id: nest-ratio
+    name: Nested layers step by about two
+    family: scale
+    meaning: Layers that share a centre read as a target when each is about half the size of the one around it.
+      Much closer than 1.5 looks like a mistake; much further apart looks unrelated.
+    mined: Shipped logos nest at 2.0 to 2.5 (140 to 52, 160 to 80 to 36); the 'tags' starter uses exactly 2.0.
+    weight: 1
+    params:
+      lo:
+        min: 1.5
+        max: 2
+        def: 1.7
+      hi:
+        min: 2.4
+        max: 3
+        def: 2.8
+      q:
+        min: 0.38
+        max: 0.6
+        def: 0.5
+      n:
+        min: 1
+        max: 3
+        def: 2
+        step: 1
+    select:
+      a: role=hero
+      b: role=accent
+    measure: if(centerDist(a, b) <= 0.12, sizeRatio(a, b), NA)
+    want:
+      min: lo
+      max: hi
+    gen:
+      - op: nest
+        of: hero
+        n: $n
+        ratio: $q
+        turn: 0
+        color: accent2
+        opacity:
+          - 0.8
+          - 1
+  - id: silhouette-distinct
+    name: Neighbouring shapes differ in outline
+    family: vocabulary
+    meaning: "Compare outlines, not features: two different layers should differ in angularity, ink coverage,
+      symmetry order or aspect, or they merge when small. Same-shape repeats are exempt."
+    formula: silDist = |d angularity| + 1.2|d coverage| + |d log2 sym| / 3.6 + aspect term; want silDist >= d for
+      every pair of different shapes
+    weight: 1
+    quantifier: all
+    params:
+      d:
+        min: 0.15
+        max: 0.5
+        def: 0.3
+    select:
+      a: role=hero
+      b: role=accent
+      where: adjacent(a, b)
+    measure: if(sameRef(a, b) == 0, silDist(a, b), NA)
+    want:
+      min: d
+  - id: lattice-anchor
+    name: Centres sit on the lattice
+    family: grid
+    meaning: The hex lattice is the tool's shared grid. Layers whose centres sit on lattice points line up with
+      each other by construction.
+    mined: "Starters: 3 of 10 are fully lattice-aligned (centred compositions), the rest were hand-placed off-grid."
+    weight: 1
+    params:
+      s:
+        min: 0.6
+        max: 1
+        def: 0.9
+    measure: latShare
+    want:
+      min: s
+    gen:
+      - op: snap
+  - id: rotation-alphabet
+    name: Turns come from one alphabet
+    family: angle
+    meaning: Rotating every layer by a multiple of one step (15, 30 or 60 degrees) keeps all edges on a shared set
+      of directions, so unrelated layers still feel tuned to each other.
+    weight: 1
+    params:
+      step:
+        oneOf:
+          - 15
+          - 30
+          - 60
+    measure: rotDev(step)
+    want:
+      max: 1
+    gen:
+      - op: role
+        as: hero
+        rot:
+          - 0
+          - $step
+          - 0
+  - id: palette-economy
+    name: Few colours
+    family: colour
+    meaning: Each extra colour dilutes the others. Two or three, with one doing most of the work, looks designed.
+    mined: Every shipped starter uses 1 or 2 colours.
+    weight: 1
+    params:
+      c:
+        min: 2
+        max: 3
+        def: 3
+        step: 1
+    measure: colors
+    want:
+      max: c
+  - id: mirror-axis
+    name: Mirror about the vertical axis
+    family: balance
+    meaning: Bilateral symmetry is the cheapest way to make a stable, formal composition. Measured as the share of
+      ink whose mirror image is also ink.
+    mined: "Starters: 5 of 10 are at 0.84 to 1.0 (logos, tags, card)."
+    weight: 1
+    params:
+      m:
+        min: 0.85
+        max: 0.98
+        def: 0.9
+    measure: mirrorX
+    want:
+      min: m
+    gen:
+      - op: role
+        as: hero
+        at: center
+      - op: mirror
+rulesets:
+  - id: poster
+    name: Poster
+    desc: A bold subject, the base rules, and two or three relations picked at random.
+    base:
+      - hero-dominance
+      - ink-band
+      - breathing-room
+      - centre-of-mass
+      - value-contrast
+      - silhouette-economy
+    rules:
+      - angle-curve-contrast
+      - grain-ratio
+      - equidistant-array
+      - related-turn
+      - six-fold-harmony
+      - nest-ratio
+      - glyph-mask-photo
+      - mirror-axis
+      - lattice-anchor
+      - rotation-alphabet
+      - silhouette-distinct
+      - palette-economy
+      - twin-hue
+    k:
+      - 2
+      - 4
+  - id: contrast
+    name: Texture against subject
+    desc: Angles against curves, fine against bold, with the photo-through-a-character option.
+    base:
+      - hero-dominance
+      - ink-band
+      - breathing-room
+      - centre-of-mass
+      - value-contrast
+    rules:
+      - angle-curve-contrast
+      - grain-ratio
+      - glyph-mask-photo
+      - silhouette-distinct
+      - palette-economy
+    k:
+      - 2
+      - 3
+  - id: turn
+    name: Turned twins
+    desc: Related-angle copies, six-fold shapes and nesting. Everything shares one grid of angles.
+    base:
+      - hero-dominance
+      - ink-band
+      - breathing-room
+      - centre-of-mass
+      - value-contrast
+    rules:
+      - related-turn
+      - twin-hue
+      - six-fold-harmony
+      - nest-ratio
+      - rotation-alphabet
+      - mirror-axis
+    k:
+      - 2
+      - 3
+  - id: lattice
+    name: Lattice rhythm
+    desc: Equidistant arrays of round shapes, snapped to the lattice, mirrored.
+    base:
+      - hero-dominance
+      - ink-band
+      - breathing-room
+      - centre-of-mass
+      - value-contrast
+    rules:
+      - equidistant-array
+      - lattice-anchor
+      - mirror-axis
+      - nest-ratio
+      - rotation-alphabet
+      - silhouette-economy
+    k:
+      - 2
+      - 3
+  - id: wild
+    name: Wild
+    desc: Any rules at all, most of the base rules dropped. For finding out what breaks well.
+    base:
+      - breathing-room
+    rules:
+      - hero-dominance
+      - ink-band
+      - centre-of-mass
+      - value-contrast
+      - angle-curve-contrast
+      - grain-ratio
+      - equidistant-array
+      - glyph-mask-photo
+      - related-turn
+      - six-fold-harmony
+      - nest-ratio
+      - mirror-axis
+      - lattice-anchor
+      - silhouette-economy
+      - silhouette-distinct
+      - rotation-alphabet
+      - palette-economy
+      - twin-hue
+    k:
+      - 3
+      - 6

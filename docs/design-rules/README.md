@@ -1,13 +1,13 @@
 # Design rules (playground v2, experiment)
 
 A small data language for design knowledge, and a generator that builds compositions by choosing which rules to follow.
-Hidden page: `public/playground_v2.html` (noindex, no links to it). Code: `public/js/play2/`. Rules: `rules.json` here, copied to `public/js/play2/rules.json` (a test checks the copy is identical).
+Hidden page: `public/playground_v2.html` (noindex, no links to it). Code: `public/js/play2/`. Rules: author them in **`rules.yaml`** (the single source of truth, human edited). `docs/design-rules/run.sh build` validates it and writes `rules.json` here and the browser copy `public/js/play2/rules.json` (the browser keeps loading JSON). A test fails if the YAML and the JSON disagree.
 
 Run tests / analysis in Docker (node 24.24.0): `docs/design-rules/run.sh test`, `docs/design-rules/run.sh analyse`.
 
 ## 1. The language
 
-A **rule** is JSON with a measurable claim and, optionally, a recipe to build it.
+A **rule** is a YAML mapping (shown as JSON in the browser) with a measurable claim and, optionally, a recipe to build it.
 
 | field | meaning |
 |---|---|
@@ -51,6 +51,14 @@ Role constraints from several rules add up (all `where` clauses must hold), so r
 4. Sample each followed rule's params, build 24 candidates (ops sorted frame, roles, relations, mirror, snap, fit), check every followed rule on each, keep the best weighted score.
 5. Report: all rules are measured on the result (followed, base, skipped, "met by accident").
 Same seed and same choices give the same result.
+
+### Group and adjacency primitives (added after the owner's steering round 1)
+
+Usable in `measure`, in `select.where` (a guard that filters pair/single bindings) and in `gen` `when` guards (there `hero`, `bg`, `accent` name the layers of the plan so far):
+- `group(a)` the look-alikes of a (same shape, size within 3%); `count(g)` its length.
+- `adjacent(a,b)` 1 if the boxes overlap, touch, or are within 10% of the smaller box.
+- `visible_overlap(a,b)` share of the smaller layer's ink that overlaps the other's, ignoring cells hidden by an opaque layer drawn above both.
+Rewritten with them: `equidistant-array` (`if(count(group(a)) >= 3, spacingCV(a), NA)`), `silhouette-distinct` (`where: adjacent(a, b)`), `twin-hue` (`where: visible_overlap(a, b) > 0.1`). `nest-ratio` still uses `centerDist` because nested shapes are often hollow, so ink overlap would not detect them.
 
 ### Changes after the Codex review (DSL notes)
 

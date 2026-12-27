@@ -24,6 +24,20 @@ const PAIR = {
   overlap: (M, a, b) => { const A = M.cover.get(a._l || a), B = M.cover.get(b._l || b); if (!A || !B) return 0; let i = 0, n = 0; for (let k = 0; k < A.length; k++) { if (A[k]) n++; if (A[k] && B[k]) i++; } return n ? i / n : 0; },
   rotDev: (M, s) => M.layers.filter((l) => l.role === "hero" || l.role === "accent").reduce((m, l) => Math.max(m, FN.step(l.rot, s)), 0),
 };
+// group / adjacency primitives. group(a) is an array of layers (the look-alikes of a: same shape, size within 3%).
+const isGroupMate = (a, o) => o.kind === a.kind && o.shape === a.shape && o.shapeRef === a.shapeRef && o.role !== "bg" && Math.abs(o.size - a.size) <= 0.03 * a.size;
+const gap = (a, b) => Math.hypot(Math.max(0, a.box[0] - b.box[2], b.box[0] - a.box[2]), Math.max(0, a.box[1] - b.box[3], b.box[1] - a.box[3]));
+Object.assign(PAIR, {
+  group: (M, a) => M.layers.filter((o) => isGroupMate(a, o)),
+  count: (M, g) => (Array.isArray(g) ? g.length : NaN),
+  adjacent: (M, a, b) => +(gap(a, b) <= 0.1 * Math.min(Math.max(a.box[2] - a.box[0], a.box[3] - a.box[1]), Math.max(b.box[2] - b.box[0], b.box[3] - b.box[1]))), // boxes touch, overlap, or are within 10% of the smaller one
+  // cells where both have (visible) ink and no third opaque layer drawn above both hides them, as a share of the smaller layer
+  visible_overlap: (M, a, b) => {
+    const A = M.cover.get(a), B = M.cover.get(b), top = Math.max(a.z, b.z), above = M.layers.filter((o) => o !== a && o !== b && o.z > top && o.role !== "text" && o._it.opacity >= 0.95 && o.blend === "normal" && M.cover.get(o));
+    let na = 0, nb = 0, i = 0; for (let k = 0; k < A.length; k++) { if (A[k]) na++; if (B[k]) nb++; if (A[k] && B[k] && !above.some((o) => M.cover.get(o)[k])) i++; }
+    const d = Math.min(na, nb); return d ? i / d : 0;
+  },
+});
 export const FUNCS = [...Object.keys(FN), ...Object.keys(PAIR), ...LAYER_FIELDS];
 
 export function envFor(M, params, bind = {}) {
@@ -58,22 +72,23 @@ export function validateRule(r, lib = {}) {
   const e = [], at = (m) => e.push(`${r.id || "?"}: ${m}`);
   if (!/^[a-z][a-z0-9-]*$/.test(r.id || "")) at("id must be kebab-case");
   for (const k of ["name", "meaning", "measure", "want"]) if (!r[k]) at(`missing ${k}`);
-  const params = r.params || {}, vars = Object.keys(r.select || {});
+  const params = r.params || {}, vars = Object.keys(r.select || {}).filter((k) => k !== "where");
   for (const [k, p] of Object.entries(params)) if (!(("oneOf" in p) || (typeof p.min === "number" && typeof p.max === "number" && typeof p.def === "number" && p.min <= p.def && p.def <= p.max))) at(`param ${k} needs min<=def<=max or oneOf`);
-  try { for (const s of Object.values(r.select || {})) parseSelector(s); } catch (x) { at(x.message); }
-  const check = (src, what) => {
+  try { for (const [k, s] of Object.entries(r.select || {})) if (k !== "where") parseSelector(s); } catch (x) { at(x.message); }
+  const check = (src, what, extra = []) => {
     try { const n = names(compile(String(src)));
-      n.ids.forEach((id) => { if (id !== "NA" && !(id in params) && !vars.includes(id) && !DOC_FIELDS.includes(id)) at(`${what}: unknown name "${id}"`); });
+      n.ids.forEach((id) => { if (id !== "NA" && !extra.includes(id) && !(id in params) && !vars.includes(id) && !DOC_FIELDS.includes(id)) at(`${what}: unknown name "${id}"`); });
       n.calls.forEach((c) => { if (!FUNCS.includes(c)) at(`${what}: unknown function ${c}()`); });
     } catch (x) { at(`${what}: ${x.message}`); }
   };
   if (r.measure) check(r.measure, "measure");
+  if (r.select?.where) check(r.select.where, "select.where");
   for (const k of ["min", "max", "soft"]) if (r.want && r.want[k] !== undefined) { check(r.want[k], "want." + k); try { if (names(compile(String(r.want[k]))).ids.has("NA")) at(`want.${k}: NA is only allowed in measure`); } catch {} }
   if (r.want && r.want.min === undefined && r.want.max === undefined) at("want needs min and/or max");
   if (vars.length > 2) at("select: at most two variables");
   for (const op of r.gen || []) {
     if (!OPS.includes(op.op)) at(`gen: unknown op "${op.op}"`);
-    if (op.when) check(op.when, "gen.when");
+    if (op.when) check(op.when, "gen.when", ["hero", "bg", "accent"]);
     for (const k of ["where", "whereOther"]) if (op[k]) try { (Array.isArray(op[k]) ? op[k] : [op[k]]).forEach((s) => parseSelector(s)); } catch (x) { at(x.message); }
   }
   return e;
@@ -109,13 +124,14 @@ const satOf = (v, { lo, hi, soft }) => (!Number.isFinite(v) || Number.isNaN(lo) 
 
 // -> { id, state: "ok"|"na", value, sat, lo, hi, bind }
 export function checkRule(rule, M, params = defaultParams(rule)) {
-  const sel = Object.entries(rule.select || {}).map(([k, s]) => [k, parseSelector(s)]);
+  const sel = Object.entries(rule.select || {}).filter(([k]) => k !== "where").map(([k, s]) => [k, parseSelector(s)]), guard = rule.select?.where ? compile(rule.select.where) : null;
   const pool = (cl) => M.layers.filter((l) => selMatch(cl, l, params));
   const out = { id: rule.id, state: "ok", value: null, sat: 0, lo: null, hi: null, bind: null };
   let cands;
   if (sel.length === 0) cands = [{}];
   else if (sel.length === 1) cands = pool(sel[0][1]).map((a) => ({ [sel[0][0]]: a }));
   else { cands = []; const A = pool(sel[0][1]), B = pool(sel[1][1]); for (const a of A) for (const b of B) if (a !== b) cands.push({ [sel[0][0]]: a, [sel[1][0]]: b }); }
+  if (guard) cands = cands.filter((bind) => { try { return !!evaluate(guard, envFor(M, params, bind)); } catch { return false; } });
   if (!cands.length) { out.state = "na"; return out; }
   const ast = compile(rule.measure), all = rule.quantifier === "all"; let best = null;
   let err = null;

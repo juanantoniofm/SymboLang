@@ -149,3 +149,48 @@ test("fix 1: pinned rules are hard requirements, or reported as unsatisfied", ()
   }
   console.log(`  pinned related-turn + rotation-alphabet: met ${met}/${n}`); assert.ok(met / n >= 0.9, "pins are met in nearly every seed");
 });
+
+// ---- group / adjacency primitives, yaml source ----
+const rule = (o) => mk({ id: "p", ...o });
+const val = (r, d) => checkRule(r, measure(d)).value;
+test("primitive group()/count(): look-alikes only", () => {
+  const d = doc([...[100, 200, 300].map((x) => I("piece", "seal", { x, y: 300, size: 60 })), I("piece", "notch", { x: 600, y: 300, size: 60 }), I("piece", "seal", { x: 700, y: 300, size: 120 })]);
+  const first = { select: { a: "kind=piece" }, want: { min: 0 } };
+  assert.equal(val(rule({ ...first, select: { a: "ref=seal,size<=60" }, measure: "count(group(a))" }), d), 3, "three same-size seals; the big seal and the notch are not in the group");
+  assert.equal(val(rule({ select: { a: "ref=notch" }, measure: "count(group(a))", want: { min: 0 } }), d), 1);
+  assert.equal(val(rule({ select: { a: "ref=seal,size<=60" }, measure: "if(count(group(a)) >= 3, 1, NA)", want: { min: 0 } }), d), 1);
+  assert.equal(checkRule(rule({ select: { a: "ref=notch" }, measure: "if(count(group(a)) >= 3, 1, NA)", want: { min: 0 } }), measure(d)).state, "na");
+  assert.ok(Number.isNaN(evaluate(parse("count(1)"), { get: () => 0, call: (n, a) => (n === "count" ? (Array.isArray(a[0]) ? a[0].length : NaN) : 0) })));
+});
+test("primitive adjacent(a,b): boxes touch, overlap or nearly touch", () => {
+  const d = (x2) => doc([I("piece", "notch", { x: 300, y: 300, size: 200 }), I("piece", "notch", { x: x2, y: 300, size: 200 })]);
+  const r = rule({ select: { a: "size>=0", b: "size>=0" }, measure: "adjacent(a, b)", want: { min: 0 } });
+  assert.equal(val(r, d(340)), 1, "overlapping"); assert.equal(val(r, d(385)), 1, "touching (gap 4 of 81)"); assert.equal(val(r, d(700)), 0, "far apart");
+});
+test("primitive visible_overlap(a,b): counts only what is visible", () => {
+  const a = I("piece", "notch", { x: 480, y: 300, size: 300, color: "accent" }), b = I("piece", "notch", { x: 480, y: 300, size: 300, rot: 30, color: "accent2" });
+  const r = rule({ select: { a: "role=hero", b: "role=accent" }, measure: "visible_overlap(a, b)", want: { min: 0 } });
+  assert.ok(val(r, doc([a, b])) > 0.05, "twins overlap");
+  const away = I("piece", "notch", { x: 100, y: 100, size: 80 }); assert.equal(val(r, doc([a, away])), 0, "disjoint");
+  const lid = I("panel", "", { x: 480, y: 300, size: 900, ar: 1, color: "ground" }), cover = rule({ select: { a: "role=hero", b: "role=accent" }, measure: "visible_overlap(a, b)", want: { min: 0 } });
+  assert.equal(val(cover, doc([a, b, lid])), 0, "an opaque panel above both hides the overlap");
+  assert.ok(val(cover, doc([lid, a, b])) > 0.05, "panel below both: the overlap is visible");
+});
+test("select.where guards bindings; unadjacent pairs are not compared", () => {
+  const rd = byId["silhouette-distinct"], far = doc([I("piece", "notch", { x: 100, y: 300, size: 100 }), I("piece", "seal", { x: 800, y: 300, size: 100 })]);
+  assert.equal(checkRule(rd, measure(far)).state, "na");
+  const near = doc([I("piece", "notch", { x: 400, y: 300, size: 200 }), I("piece", "seal", { x: 440, y: 300, size: 100 })]);
+  assert.equal(checkRule(rd, measure(near)).state, "ok");
+  assert.ok(validateRule(rule({ select: { a: "role=hero", where: "nope(a)" }, measure: "1" })).some((e) => /select.where/.test(e)));
+});
+test("gen guards can use primitives through hero/bg/accent", () => {
+  const mk2 = (when) => ({ rules: [{ id: "g", name: "g", meaning: "g", measure: "1", want: { min: 1 }, params: {}, gen: [{ op: "twin", of: "hero", turn: 30, when }] }], rulesets: [] });
+  const withTwin = generate(mk2("count(group(hero)) >= 1"), { rules: ["g"], k: 1, seed: 5, candidates: 1 }), without = generate(mk2("count(group(hero)) >= 5"), { rules: ["g"], k: 1, seed: 5, candidates: 1 });
+  assert.equal(withTwin.doc.items.length, 2); assert.equal(without.doc.items.length, 1);
+});
+test("rules.yaml (source) and rules.json (browser copy) agree, and the rewritten rules use the primitives", async () => {
+  let yaml; try { yaml = await import("yaml"); } catch { return; } // the yaml library is installed by run.sh
+  const y = yaml.parse(readFileSync(new URL("../../../../docs/design-rules/rules.yaml", import.meta.url), "utf8"));
+  assert.deepEqual(y, lib, "run docs/design-rules/run.sh build after editing rules.yaml"); assert.deepEqual(validateLibrary(y), []);
+  assert.match(byId["equidistant-array"].measure, /count\(group\(a\)\)/); assert.equal(byId["silhouette-distinct"].select.where, "adjacent(a, b)"); assert.match(byId["twin-hue"].select.where, /visible_overlap/);
+});

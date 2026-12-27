@@ -4,7 +4,7 @@ import { newItem, newDoc, ORDER, PATTERNS, EMB, LETTERS, A, RH, SAMPLES, uid, cl
 import { shapeOf } from "./shapes.js";
 import { measure, DARK } from "./measure.js";
 import { sampleParams, checkRule, parseSelector, selMatch, envFor, defaultParams, FN } from "./rules.js";
-import { compile, evaluate } from "./expr.js";
+import { compile, evaluate, names } from "./expr.js";
 
 export function mulberry32(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const POOL = { piece: ORDER, pattern: PATTERNS, emb: EMB, letter: LETTERS };
@@ -57,14 +57,26 @@ function build(rules, params, rng, size) {
   let mat = false;
   const materialise = () => { if (mat) return; mat = true; if (!P.roles.hero) declare(P, "hero", {}, {}); for (const name of ["bg", "hero", ...P.order.filter((n) => n !== "bg" && n !== "hero")]) if (P.roles[name]) place(P, name); };
   for (const o of ops) {
-    if (o.op.when && !evaluate(compile(o.op.when), { get: (n) => o.p[n], call: (n, a) => FN[n](...a) })) continue;
-    const ph = PHASE[o.op.op]; if (ph >= 2) materialise();
+    if (PHASE[o.op.op] >= 2) materialise();
+    if (o.op.when && !whenOk(o, P)) continue;
+    const ph = PHASE[o.op.op];
     OPS[o.op.op](P, o.op, o.p);
     if (P.items.some((i) => !Number.isFinite(i.x + i.y + i.size + i.rot))) throw new Error(`rule ${o.id}, op ${o.op.op}: produced a non-finite number ${JSON.stringify(P.items.find((i) => !Number.isFinite(i.x + i.y + i.size + i.rot)))}`);
   }
   materialise();
   P.doc.items = P.items.map((i) => i);
   return P.doc;
+}
+
+// gen guards: params and functions; with group/count/adjacent/visible_overlap the guard can look at the plan so far through `hero`, `bg`, `accent`
+const PRIM = ["group", "count", "adjacent", "visible_overlap"];
+function whenOk(o, P) {
+  const ast = compile(o.op.when);
+  try {
+    if (![...names(ast).calls].some((c) => PRIM.includes(c))) return !!evaluate(ast, { get: (n) => o.p[n], call: (n, a) => FN[n](...a) });
+    const M = measure({ ...P.doc, items: P.items }), bind = {}; for (const r of ["hero", "bg", "accent"]) { const l = M.layers.find((x) => x.role === r); if (l) bind[r] = l; }
+    return !!evaluate(ast, envFor(M, o.p, bind));
+  } catch (e) { if (typeof process !== "undefined" && process.env.DESIGN_RULES_DEBUG) console.error("when:", e.message); return false; }
 }
 
 // ---- value resolution inside ops ----

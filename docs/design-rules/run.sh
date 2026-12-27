@@ -1,11 +1,18 @@
 #!/bin/sh
-# Run the design-rules tools in Docker (pinned node), on a throwaway copy of public/. Usage: run.sh test|analyse|<script.mjs args>
+# Design-rules tools in Docker (node 24.24.0, yaml 2.8.4 pinned), on a throwaway copy of the repo.
+#   run.sh test      unit tests (also checks rules.yaml agrees with rules.json)
+#   run.sh build     rules.yaml -> docs/design-rules/rules.json and public/js/play2/rules.json
+#   run.sh analyse   measure shapes, starters and the v1 Surprise
+#   run.sh <script.mjs> [args]
 set -e
 cd "$(dirname "$0")/../.."
-docker run --rm -v "$PWD/public":/src:ro -v "$PWD/docs":/docs:ro node:24.24.0-alpine sh -c '
-  mkdir -p /w && cp -r /src /w/public && cp -r /docs /w/docs && echo "{\"type\":\"module\"}" > /w/package.json && cd /w
-  case "'"$1"'" in
+MODE="$1"; shift || true
+docker run --rm -v "$PWD":/repo -e MODE="$MODE" -e ARGS="$*" node:24.24.0-alpine sh -c '
+  mkdir -p /w && cp -r /repo/public /w/public && cp -r /repo/docs /w/docs && echo "{\"type\":\"module\"}" > /w/package.json && cd /w
+  npm install --silent --no-audit --no-fund yaml@2.8.4 >/dev/null 2>&1
+  case "$MODE" in
     test) node --test public/js/play2/tests/engine.test.mjs ;;
+    build) node docs/design-rules/build.mjs && cp docs/design-rules/rules.json /repo/docs/design-rules/rules.json && cp docs/design-rules/rules.json /repo/public/js/play2/rules.json ;;
     analyse) node public/js/play2/tests/analyse.mjs ;;
-    *) node "'"$1"'" '"$2 $3 $4"' ;;
+    *) node "$MODE" $ARGS ;;
   esac'
