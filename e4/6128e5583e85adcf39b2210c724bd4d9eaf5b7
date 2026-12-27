@@ -1,0 +1,51 @@
+public/js/play2/tests/engine.test.mjs
+  s_0840a391e9bbcb::t_6ea122663d6e14 1-101
+docs/design-rules/README.md
+  s_0840a391e9bbcb::t_62d0243c22515f 1-81
+docs/design-rules/glyphs.py
+  s_0840a391e9bbcb::t_53efbc8678e7c5 1-108
+docs/design-rules/rules.json
+  s_0840a391e9bbcb::t_1c685e9a1bceb2 1-209
+docs/design-rules/run.sh
+  s_0840a391e9bbcb::t_91f8a75ae14132 1-11
+public/css/play2.css
+  s_0840a391e9bbcb::t_e778181c62096b 1-33
+public/js/play2/app.js
+  s_0840a391e9bbcb::t_79b43ad318e925 1-571
+public/js/play2/expr.js
+  s_0840a391e9bbcb::t_29f8350775c2c1 1-58
+public/js/play2/gen.js
+  s_0840a391e9bbcb::t_e3d0acc23fd319 1-208
+public/js/play2/glyph-data.js
+  s_0840a391e9bbcb::t_65fbf8c1fabdb7 1-3
+public/js/play2/measure.js
+  s_0840a391e9bbcb::t_30e5d6e9600b8c 1-105
+public/js/play2/rules.js
+  s_0840a391e9bbcb::t_59a6da4cd8dc6b 1-129
+public/js/play2/rules.json
+  s_0840a391e9bbcb::t_9e51bf894264d4 1-209
+public/js/play2/shapes.js
+  s_0840a391e9bbcb::t_b60409060b30ce 1-91
+public/js/play2/tests/analyse.mjs
+  s_0840a391e9bbcb::t_68ca62e2628124 1-27
+public/js/play2/ui.js
+  s_0840a391e9bbcb::t_855455e34a19d9 1-141
+public/playground_v2.html
+  s_0840a391e9bbcb::t_d3dee338334e3d 1-114
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e46128e5583e85adcf39b2210c724bd4d9eaf5b7",
+  "prompts": {},
+  "sessions": {
+    "s_0840a391e9bbcb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "60924be5-3dcf-4fc6-9dc7-2a924ff16538",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "juanantoniofm <juanantoniofm.11@gmail.com>"
+    }
+  }
+}
