@@ -61,6 +61,12 @@ const fx = {
     out(ro, 'p', axis(p));
     out(ro, 'f', axis(form));
   },
+  // Classic symbols: first half Phase (wght), second half Form (MORF). All letters share the numbers.
+  classic(r, t, ro) {
+    const p = C(t / 0.5), f = L(0.1, 1, C((t - 0.5) / 0.5));
+    r.querySelectorAll('.gc').forEach((g) => { g.style.setProperty('--w', axis(p)); g.style.setProperty('--m', axis(f)); });
+    out(ro, 'p', axis(p)); out(ro, 'f', axis(f));
+  },
   // The font as the mask. Form moves, each emblem a little behind the one before.
   gmask(r, t, ro) {
     const sp = [...r.querySelectorAll('.field span')];

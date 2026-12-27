@@ -20,6 +20,7 @@
   <nav aria-label="Moments">
     <a href="#form">Form</a>
     <a href="#phase">Phase</a>
+    <a href="#classic">Classic</a>
     <a href="#glyphs">Glyph mask</a>
     <a href="#pattern">Pattern</a>
     <a href="#blend">Blend</a>
@@ -62,6 +63,32 @@
     <div class="copy phase-copy">
       <h2>Phase first. Then Form.</h2>
       <p>Phase is how much is happening. Form is character. There is no third axis. I checked twice.</p>
+      <p class="readout"><span>Phase</span> <b data-out="p">100</b> <span>Form</span> <b data-out="f">100</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 2b. The classic symbols: the original letters, drawn as symbols. Phase then Form, like moment 2. -->
+<section class="moment" id="classic" data-pin data-fx="classic" data-static=".1,.5,.95">
+  <div class="stage classic-stage">
+    <div class="art classic" role="img" aria-label="The classic symbols of the font: the hexagon, the dual triangles and the north triangle large, and six more small, changing first with Phase then with Form">
+      <div class="cl-big">
+        <figure><span class="sym gc" style="--w:100;--m:100">H</span><figcaption>Hexagon <b>H</b></figcaption></figure>
+        <figure><span class="sym gc" style="--w:100;--m:100">R</span><figcaption>Dual triangles <b>R</b></figcaption></figure>
+        <figure><span class="sym gc" style="--w:100;--m:100">N</span><figcaption>Triangle north <b>N</b></figcaption></figure>
+      </div>
+      <div class="cl-small">
+        <figure><span class="sym gc" style="--w:100;--m:100">B</span><figcaption>Bowtie <b>B</b></figcaption></figure>
+        <figure><span class="sym gc" style="--w:100;--m:100">C</span><figcaption>Chevron <b>C</b></figcaption></figure>
+        <figure><span class="sym gc" style="--w:100;--m:100">A</span><figcaption>Arc <b>A</b></figcaption></figure>
+        <figure><span class="sym gc" style="--w:100;--m:100">G</span><figcaption>Dot grid <b>G</b></figcaption></figure>
+        <figure><span class="sym gc" style="--w:100;--m:100">M</span><figcaption>Bars <b>M</b></figcaption></figure>
+        <figure><span class="sym gc" style="--w:100;--m:100">L</span><figcaption>Link chain <b>L</b></figcaption></figure>
+      </div>
+    </div>
+    <div class="copy phase-copy">
+      <h2>The first fifteen are letters.</h2>
+      <p>Type H and you get a hexagon. Type R and two triangles face each other. These are the original symbols, still on their letters.</p>
       <p class="readout"><span>Phase</span> <b data-out="p">100</b> <span>Form</span> <b data-out="f">100</b></p>
     </div>
   </div>
@@ -154,7 +181,7 @@
       <article class="ch" data-title="Why"><h3>Why</h3><p>I wanted a font that does more than spell. Marks that grow, tighten and round off.</p></article>
       <article class="ch" data-title="Axes"><h3>Axes</h3><p>Two axes. Phase is how much is happening. Form is character. Weight is not an axis.</p></article>
       <article class="ch" data-title="Hex"><h3>Hex</h3><p>Sixty degrees is the unit. Everything snaps to it, or breaks it on purpose.</p></article>
-      <article class="ch" data-title="Marks"><h3>Marks</h3><p>Fifteen primitives on ASCII letters, twelve emblems, fourteen pieces from U+E100 to U+E10D.</p></article>
+      <article class="ch" data-title="Marks"><h3>Marks</h3><p>Fifteen classic symbols on letters, twelve emblems, fourteen pieces from U+E100 to U+E10D.</p></article>
       <article class="ch" data-title="Masks"><h3>Masks</h3><p>Use a pattern or a glyph as a mask and a photo shows through it. Cubes cover the most.</p></article>
       <article class="ch" data-title="Seal"><h3>Seal</h3><p>Twelve circles, two per chapter. That is the marker on this page. Download the font and break it.</p></article>
     </div>
@@ -165,10 +192,10 @@
 <section class="moment flow" id="set">
   <div class="stage set-stage" data-fx="set" data-static=".65">
     <div class="copy set-copy">
-      <h2>Fourteen pieces. Two sliders each.</h2>
-      <p>None of them has an opinion about weight.</p>
+      <h2>Fourteen new pieces. Two sliders each.</h2>
+      <p>On top of the 15 classic symbols and 12 emblems: 41 glyphs in the font, plus 6 patterns drawn as SVG. None of them has an opinion about weight.</p>
     </div>
-    <ul class="art set" role="list" aria-label="The fourteen pieces">
+    <ul class="art set" role="list" aria-label="The fourteen new pieces">
       <li><svg viewBox="-100 -100 200 200"><path data-piece="tether"/></svg><span>Tether</span></li>
       <li><svg viewBox="-100 -100 200 200"><path data-piece="elbow"/></svg><span>Elbow</span></li>
       <li><svg viewBox="-100 -100 200 200"><path data-piece="seal"/></svg><span>Seal</span></li>

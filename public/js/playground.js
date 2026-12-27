@@ -458,6 +458,7 @@ $("#sh-pieces").innerHTML = ORDER.map((id) => shelfBtn("piece", id, NAMES[id], s
 $("#sh-patterns").innerHTML = PATTERNS.map((id) => shelfBtn("pattern", id, "pattern " + NAMES[id], svgThumb(id, true), "wide")).join("");
 $("#sh-emb").innerHTML = EMB.map((c) => shelfBtn("emb", c, "emblem " + EMB_NAMES[c], `<span class="sym">${c}</span>`)).join("");
 $("#sh-letters").innerHTML = LETTERS.map((c) => shelfBtn("letter", c, "letter " + c + " " + LETTER_NAMES[c], `<span class="sym">${c}</span>`)).join("");
+$$(".cnt").forEach((e) => { e.textContent = "(" + $("#" + e.dataset.n).children.length + ")"; });
 $("#sh-photos").innerHTML = Object.entries(SAMPLES).map(([k, s]) => `<button type="button" class="sh photo" draggable="true" data-kind="photo" data-ref="${k}" aria-label="Add sample photo ${s.name}" title="${s.name}"><img src="${s.src}" alt="" loading="lazy"></button>`).join("");
 function addShelf(kind, ref, at) {
   if (kind === "photo") { const s = SAMPLES[ref]; return addItem("photo", ref, { size: Math.min(420, Math.round(S.doc.w * 0.6)), ar: s ? s.ar : 0.625 }, at); }

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SymboLang · Pieces</title>
-  <meta name="description" content="Try every SymboLang piece and emblem with the Phase and Form sliders, and copy them as SVG or text.">
+  <title>SymboLang · Symbols and pieces</title>
+  <meta name="description" content="Try every SymboLang glyph (15 classic symbols, 14 pieces, 12 emblems) and 6 patterns with the Phase and Form sliders, and copy them as SVG or text.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/site.css">
   <link rel="stylesheet" href="css/pieces.css">
@@ -25,20 +25,22 @@
 <main id="main">
   <section class="pg-head">
     <div class="wrap">
-      <p class="kicker">Pieces</p>
-      <h1>Pick a piece. Move two sliders.</h1>
-      <p class="lede">Every piece and every emblem, then six small templates that use them.</p>
+      <p class="kicker">Symbols, pieces, emblems</p>
+      <h1>Pick a glyph. Move two sliders.</h1>
+      <p class="lede">The whole set: 15 classic symbols, 14 pieces and 12 emblems (41 glyphs in the font), plus 6 patterns drawn as SVG. Then six small templates that use them.</p>
     </div>
   </section>
 
   <section class="pg" aria-label="Piece picker">
     <div class="wrap pg-grid">
       <div class="pg-side">
-        <h2 class="h3" id="h-pieces">Pieces</h2>
+        <h2 class="h3" id="h-letters">Classic symbols <span class="muted">(font, 15)</span></h2>
+        <div class="picker let-picker" id="letters" role="radiogroup" aria-labelledby="h-letters"></div>
+        <h2 class="h3" id="h-pieces">Pieces <span class="muted">(14)</span></h2>
         <div class="picker" id="pieces" role="radiogroup" aria-labelledby="h-pieces"></div>
-        <h2 class="h3" id="h-emb">Emblems <span class="muted">(font only)</span></h2>
+        <h2 class="h3" id="h-emb">Emblems <span class="muted">(font, 12)</span></h2>
         <div class="picker emb-picker" id="emblems" role="radiogroup" aria-labelledby="h-emb"></div>
-        <h2 class="h3" id="h-pat">Patterns</h2>
+        <h2 class="h3" id="h-pat">Patterns <span class="muted">(SVG, 6)</span></h2>
         <div class="picker pat-picker" id="patterns" role="radiogroup" aria-labelledby="h-pat"></div>
       </div>
       <div class="pg-main">

@@ -114,6 +114,18 @@ a { color: inherit; }
 }
 .hero .readout { position: absolute; right: var(--pad); bottom: 28px; margin: 0; z-index: 1; }
 
+/* ---- Moment 2b: classic symbols ---- */
+.classic-stage { display: grid; grid-template-rows: 1fr auto; gap: 12px; }
+.classic { display: grid; align-content: center; gap: 3vh; min-height: 0; }
+.classic figure { margin: 0; display: grid; justify-items: center; gap: 8px; min-width: 0; }
+.cl-big, .cl-small { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2vw; align-items: end; }
+.cl-small { grid-template-columns: repeat(6, 1fr); }
+.classic .gc { font-family: "SymbolLang"; line-height: 1; display: block; color: var(--text); font-variation-settings: "wght" var(--w, 100), "MORF" var(--m, 100); font-size: min(24vw, 34vh); }
+.cl-small .gc { font-size: min(10vw, 13vh); }
+.cl-big figure:nth-child(1) .gc { color: var(--accent); }
+.classic figcaption { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); text-align: center; }
+.classic figcaption b { color: var(--text); font-weight: 400; }
+
 /* ---- Moment 2 ---- */
 .phase-stage { display: grid; grid-template-rows: 1fr auto; gap: 12px; }
 .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2vw; align-items: center; min-height: 0; }
@@ -224,6 +236,7 @@ a { color: inherit; }
   .trio { grid-template-columns: repeat(3, 1fr); gap: 8px; align-self: center; }
   .trio svg { width: 27vw; }
   .g2 { font-size: 30vw; }
+  .classic .gc { font-size: 27vw; } .cl-small { grid-template-columns: repeat(3, 1fr); row-gap: 14px; } .cl-small .gc { font-size: 15vw; } .classic figcaption { font-size: 0.65rem; }
   .phase-copy { display: block; }
   .phase-copy h2 { margin-bottom: 12px; font-size: 2rem; }
   .gm-stage { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 14px; }
@@ -258,6 +271,7 @@ a { color: inherit; }
 .reduced .art-set .trio figcaption { display: none; }
 .reduced .art-set .trio svg { width: min(100%, 14vh); }
 .reduced .art-set .g2 { font-size: 14vh; }
+.reduced .art-set .classic .gc { font-size: min(8vw, 12vh); } .reduced .art-set .cl-big, .reduced .art-set .cl-small { grid-template-columns: repeat(3, 1fr); } .reduced .art-set .classic figcaption { display: none; }
 .reduced .gm-stage { display: block; }
 .reduced .gm-art { position: relative; aspect-ratio: 4 / 3; }
 .reduced .field { font-size: min(5vw, 10vh); }
