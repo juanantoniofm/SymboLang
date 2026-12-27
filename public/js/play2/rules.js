@@ -1,0 +1,129 @@
+// Design-rules DSL: load, validate, and check rules against a measurement (see docs/design-rules/README.md).
+import { compile, evaluate, names } from "./expr.js";
+import { silDist, offset, period } from "./measure.js";
+
+export const LAYER_FIELDS = ["x", "y", "z", "size", "rot", "mx", "my", "op", "ang", "sym", "cov", "grain", "aspect", "ink", "span", "lat", "q15", "lum", "hue", "contrast", "groupSize", "spacingCV", "spacing", "masked", "photo", "virtual"];
+const STR_FIELDS = ["role", "kind", "ref", "shape", "shapeRef", "color", "blend"];
+export const DOC_FIELDS = ["inkShare", "overlapShare", "bgInk", "occupancy", "fgCount", "layerCount", "balance", "heroDominance", "heroSpan", "margin", "silhouettes", "colors", "accentShare", "rotOff", "latShare", "photoShare", "textCount", "canvasAspect", "backLum", "mirrorX", "mirrorY", "turn180"];
+const FN = {
+  abs: Math.abs, min: Math.min, max: Math.max, sqrt: Math.sqrt, log2: Math.log2, pow: Math.pow, round: Math.round, floor: Math.floor,
+  clamp: (x, a, b) => Math.max(a, Math.min(b, x)), mod: (x, m) => (m ? ((x % m) + m) % m : 0), if: (c, a, b) => (c ? a : b),
+  step: (x, s) => { const m = ((x % s) + s) % s; return Math.min(m, s - m); },   // distance from x to the nearest multiple of s
+};
+// pair / group functions: name -> [arity, impl(M, ...args)]
+const PAIR = {
+  silDist: (M, a, b) => silDist(a, b),
+  offset: (M, a, b) => offset(a, b),                                            // turn of b relative to a, in degrees, modulo a's symmetry period
+  period: (M, a) => period(a),
+  centerDist: (M, a, b) => Math.hypot(a.x - b.x, a.y - b.y) / Math.max(a.size, b.size, 1),
+  sizeRatio: (M, a, b) => Math.max(a.size, b.size) / Math.max(1e-6, Math.min(a.size, b.size)),
+  sameRef: (M, a, b) => +(a.shape === b.shape && a.shapeRef === b.shapeRef),
+  hueDiff: (M, a, b) => (a.hue < 0 || b.hue < 0 ? 0 : Math.min(Math.abs(a.hue - b.hue), 360 - Math.abs(a.hue - b.hue))) / 180,
+  lumDiff: (M, a, b) => Math.abs(a.lum - b.lum),
+  overlap: (M, a, b) => { const A = M.cover.get(a._l || a), B = M.cover.get(b._l || b); if (!A || !B) return 0; let i = 0, n = 0; for (let k = 0; k < A.length; k++) { if (A[k]) n++; if (A[k] && B[k]) i++; } return n ? i / n : 0; },
+  rotDev: (M, s) => M.layers.filter((l) => l.role === "hero" || l.role === "accent").reduce((m, l) => Math.max(m, FN.step(l.rot, s)), 0),
+};
+export const FUNCS = [...Object.keys(FN), ...Object.keys(PAIR), ...LAYER_FIELDS];
+
+export function envFor(M, params, bind = {}) {
+  return {
+    get: (n) => (n === "NA" ? NaN : n in bind ? bind[n] : n in params ? params[n] : n in M.d ? M.d[n] : undefined),
+    call: (n, args) => {
+      if (n in FN) return FN[n](...args);
+      if (n in PAIR) return PAIR[n](M, ...args);
+      if (LAYER_FIELDS.includes(n)) { const l = args[0]; if (!l || typeof l !== "object") throw new Error(`${n}() needs a layer`); return l[n]; }
+      throw new Error(`unknown function ${n}()`);
+    },
+  };
+}
+
+// selector: "role=bg,ang>=0.7,groupSize>=3"  -> [{f, op, v}]   (v may be a number, a word, or $param)
+const SEL = /^\s*([A-Za-z_]\w*)\s*(<=|>=|!=|=|<|>)\s*([$@]?[\w.\-]+)\s*$/;
+export function parseSelector(src) {
+  if (!src) return [];
+  return String(src).split(",").map((c) => { const m = SEL.exec(c); if (!m) throw new Error(`selector: cannot read "${c}"`); const [, f, op, v] = m; return { f, op, v: v[0] === "$" ? v : isNaN(+v) ? v : +v }; });
+}
+export function selMatch(clauses, o, params = {}) {
+  return clauses.every(({ f, op, v }) => {
+    const x = o[f]; let y = typeof v === "string" && v[0] === "$" ? params[v.slice(1)] : v;
+    if (x === undefined) return false;
+    switch (op) { case "=": return typeof x === "number" && typeof y === "number" ? x === y : String(x) === String(y); case "!=": return String(x) !== String(y); case "<": return x < y; case ">": return x > y; case "<=": return x <= y; case ">=": return x >= y; }
+    return false;
+  });
+}
+
+// ---- validation: returns a list of error strings (empty = ok) ----
+export function validateRule(r, lib = {}) {
+  const e = [], at = (m) => e.push(`${r.id || "?"}: ${m}`);
+  if (!/^[a-z][a-z0-9-]*$/.test(r.id || "")) at("id must be kebab-case");
+  for (const k of ["name", "meaning", "measure", "want"]) if (!r[k]) at(`missing ${k}`);
+  const params = r.params || {}, vars = Object.keys(r.select || {});
+  for (const [k, p] of Object.entries(params)) if (!(("oneOf" in p) || (typeof p.min === "number" && typeof p.max === "number" && typeof p.def === "number" && p.min <= p.def && p.def <= p.max))) at(`param ${k} needs min<=def<=max or oneOf`);
+  try { for (const s of Object.values(r.select || {})) parseSelector(s); } catch (x) { at(x.message); }
+  const check = (src, what) => {
+    try { const n = names(compile(String(src)));
+      n.ids.forEach((id) => { if (id !== "NA" && !(id in params) && !vars.includes(id) && !DOC_FIELDS.includes(id)) at(`${what}: unknown name "${id}"`); });
+      n.calls.forEach((c) => { if (!FUNCS.includes(c)) at(`${what}: unknown function ${c}()`); });
+    } catch (x) { at(`${what}: ${x.message}`); }
+  };
+  if (r.measure) check(r.measure, "measure");
+  for (const k of ["min", "max", "soft"]) if (r.want && r.want[k] !== undefined) check(r.want[k], "want." + k);
+  if (r.want && r.want.min === undefined && r.want.max === undefined) at("want needs min and/or max");
+  if (vars.length > 2) at("select: at most two variables");
+  for (const op of r.gen || []) {
+    if (!OPS.includes(op.op)) at(`gen: unknown op "${op.op}"`);
+    if (op.when) check(op.when, "gen.when");
+    for (const k of ["where", "whereOther"]) if (op[k]) try { (Array.isArray(op[k]) ? op[k] : [op[k]]).forEach((s) => parseSelector(s)); } catch (x) { at(x.message); }
+  }
+  return e;
+}
+export const OPS = ["frame", "role", "array", "twin", "nest", "maskphoto", "mirror", "snap", "fit"];
+export function validateLibrary(lib) {
+  const e = [], ids = new Set();
+  (lib.rules || []).forEach((r) => { if (ids.has(r.id)) e.push(`duplicate rule id ${r.id}`); ids.add(r.id); e.push(...validateRule(r)); });
+  (lib.rulesets || []).forEach((s) => { for (const id of [...(s.rules || []), ...(s.base || [])]) if (!ids.has(id)) e.push(`ruleset ${s.id}: unknown rule ${id}`); if (!s.id || !s.name) e.push("ruleset needs id and name"); });
+  return e;
+}
+
+// sample a rule's parameters (rng: () => 0..1); `fixed` overrides
+export function sampleParams(rule, rng, fixed = {}) {
+  const o = {};
+  for (const [k, p] of Object.entries(rule.params || {})) {
+    if (k in fixed) { o[k] = fixed[k]; continue; }
+    if (p.oneOf) o[k] = p.oneOf[Math.floor(rng() * p.oneOf.length)];
+    else { let v = p.min + rng() * (p.max - p.min); if (p.step) v = Math.round(v / p.step) * p.step; o[k] = Math.round(v * 1000) / 1000; }
+  }
+  return o;
+}
+export const defaultParams = (rule) => Object.fromEntries(Object.entries(rule.params || {}).map(([k, p]) => [k, p.oneOf ? p.oneOf[0] : p.def]));
+
+// ---- checking ----
+function bounds(rule, env) {
+  const w = rule.want, lo = w.min !== undefined ? evaluate(compile(String(w.min)), env) : -Infinity, hi = w.max !== undefined ? evaluate(compile(String(w.max)), env) : Infinity;
+  const ref = Math.max(Math.abs(Number.isFinite(lo) ? lo : 0), Math.abs(Number.isFinite(hi) ? hi : 0), 0.1);
+  const soft = w.soft !== undefined ? evaluate(compile(String(w.soft)), env) : Math.max(0.05, 0.35 * ref);
+  return { lo, hi, soft };
+}
+const satOf = (v, { lo, hi, soft }) => (v >= lo && v <= hi ? 1 : Math.max(0, 1 - (v < lo ? lo - v : v - hi) / soft));
+
+// -> { id, state: "ok"|"na", value, sat, lo, hi, bind }
+export function checkRule(rule, M, params = defaultParams(rule)) {
+  const sel = Object.entries(rule.select || {}).map(([k, s]) => [k, parseSelector(s)]);
+  const pool = (cl) => M.layers.filter((l) => selMatch(cl, l, params));
+  const out = { id: rule.id, state: "ok", value: null, sat: 0, lo: null, hi: null, bind: null };
+  let cands;
+  if (sel.length === 0) cands = [{}];
+  else if (sel.length === 1) cands = pool(sel[0][1]).map((a) => ({ [sel[0][0]]: a }));
+  else { cands = []; const A = pool(sel[0][1]), B = pool(sel[1][1]); for (const a of A) for (const b of B) if (a !== b) cands.push({ [sel[0][0]]: a, [sel[1][0]]: b }); }
+  if (!cands.length) { out.state = "na"; return out; }
+  const ast = compile(rule.measure), all = rule.quantifier === "all"; let best = null;
+  for (const bind of cands) {
+    const env = envFor(M, params, bind); let v; try { v = evaluate(ast, env); } catch (e) { out.state = "error"; out.error = e.message; return out; }
+    if (Number.isNaN(v)) continue; // NA: the rule does not apply to this binding
+    const b = bounds(rule, env), s = satOf(v, b), cand = { v, s, b, bind };
+    if (!best || (all ? s < best.s : s > best.s)) best = cand;
+  }
+  if (!best) { out.state = "na"; return out; }
+  out.value = best.v; out.sat = best.s; out.lo = best.b.lo; out.hi = best.b.hi; out.bind = Object.fromEntries(Object.entries(best.bind).map(([k, l]) => [k, l.id]));
+  return out;
+}
