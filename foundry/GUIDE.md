@@ -58,6 +58,34 @@ Phase = **energy**. Form = **focus**. A "dormant distributed system" = low Phase
 
 ---
 
+### Loved pieces (U+E100..U+E10D)
+
+Fourteen pieces in the Private Use Area, same two axes. Weight is not an axis: stroke
+thickness is fixed per piece. Phase is how much is happening (count, progress, tension,
+turn); Form is character (polygonal to round, closed to open).
+
+| Glyph | Char | Phase | Form |
+|-------|------|-------|------|
+| tether | U+E100 | slack to taut | fat ropes to hair threads |
+| elbow | U+E101 | square to round | square cut, bevel, point |
+| seal | U+E102 | 0 to 12 lit circles | jump to smooth trail |
+| notch | U+E103 | bite depth | teeth to six-point star |
+| budA | U+E104 | one blade to five | closed to wide open |
+| budB | U+E105 | one leaf to five | straight to arched |
+| fold | U+E106 | the turn (aligned at both ends) | hex to circle |
+| chain | U+E107 | apart to clasped | hex to round rings |
+| chainR | U+E108 | apart to clasped | twist (aligned at both ends) |
+| petals | U+E109 | petal length | rhombus to lens |
+| kaleido | U+E10A | flat, edge-on, flat | rhombus to lens |
+| rings | U+E10B | close to spread | hexagon to circle |
+| flake | U+E10C | small hexes grow | hex to circle |
+| drift | U+E10D | scattered to settled | polygon to circle |
+
+Tips: sweep Phase on fold, chainR and kaleido to see the turn finish where it started
+(60 degrees is the hex unit). Seal counts circles at Phase = 100 + 800k/12; between counts the next
+circle grows instead of jumping. Pieces are 320 to 880 units wide in a 1000 unit
+advance (chains are widest).
+
 ## 3. Composition patterns
 
 ### Pattern A — Triplet logomark
