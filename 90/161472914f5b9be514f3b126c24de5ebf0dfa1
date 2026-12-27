@@ -1,0 +1,35 @@
+public/css/pieces.css
+  s_0840a391e9bbcb::t_f5275838b75265 12-13,23,65
+public/css/showcase.css
+  s_0840a391e9bbcb::t_31a36527708027 117-128,239,274
+public/index.html
+  s_0840a391e9bbcb::t_f1704d8e6b651a 85
+public/js/pieces.js
+  s_0840a391e9bbcb::t_f01e5ec6c80d6e 1,8-9,21,31-32,38,42,48-54,81,88-89
+public/js/playground.js
+  s_0840a391e9bbcb::t_46c7b17423c2d7 461
+public/js/showcase.js
+  s_0840a391e9bbcb::t_5e039321d3557c 64-69
+public/pieces.html
+  s_0840a391e9bbcb::t_5bd3a288dd30c9 6-7,28-30,37-39,41,43
+public/playground.html
+  s_0840a391e9bbcb::t_380a7a8b381141 61-64
+public/showcase.html
+  s_0840a391e9bbcb::t_30454c120722af 23,71-96,184,195-196,198
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "90161472914f5b9be514f3b126c24de5ebf0dfa1",
+  "prompts": {},
+  "sessions": {
+    "s_0840a391e9bbcb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "60924be5-3dcf-4fc6-9dc7-2a924ff16538",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "juanantoniofm <juanantoniofm.11@gmail.com>"
+    }
+  }
+}
