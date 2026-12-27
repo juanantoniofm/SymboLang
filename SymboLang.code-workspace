@@ -79,7 +79,7 @@
       // Font Tools & Preview
       "ctcuff.font-preview",
       "ms-vscode.hexeditor",
-      // Web Development (for playground & docs)
+      // Web Development
       "esbenp.prettier-vscode",
       "dbaeumer.vscode-eslint",
       "ritwickdey.liveserver",
@@ -127,24 +127,6 @@
           "--keep-masters"
         ],
         "group": "build",
-        "presentation": {
-          "reveal": "always",
-          "panel": "dedicated"
-        },
-        "problemMatcher": []
-      },
-      {
-        "label": "Start Web Playground",
-        "type": "shell",
-        "command": "python",
-        "args": [
-          "-m",
-          "http.server",
-          "8000",
-          "--directory",
-          "public"
-        ],
-        "isBackground": true,
         "presentation": {
           "reveal": "always",
           "panel": "dedicated"

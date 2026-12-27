@@ -1,6 +1,6 @@
 // Measure a composition: per-layer features + whole-composition features. Pure functions, no DOM.
-import { A, RH, SAMPLES } from "../play/model.js";
-import { nearestLattice } from "../play/render.js";
+import { A, RH, SAMPLES } from "./model.js";
+import { nearestLattice } from "./render.js";
 import { shapeOf, sampleBits } from "./shapes.js";
 
 export const DARK = { accent: "#e6c84f", accent2: "#4f8fe6", ink: "#e9ecef", dim: "#a9b1ba", ground: "#12151a", panel: "#1b2027" };

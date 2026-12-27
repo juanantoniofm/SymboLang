@@ -12,7 +12,13 @@ export const LETTER_NAMES = { H:"hex", D:"dots", C:"chevron", A:"arc", G:"grid",
 export const COLORS = ["accent","accent2","ink","dim","ground","panel"];
 export const BLENDS = ["normal","multiply","screen","overlay","difference"];
 export const SIZES = { square: [720, 720, "Square 720"], land: [960, 600, "Landscape 960 x 600"], wide: [1200, 600, "Wide 1200 x 600"], banner: [1200, 400, "Banner 1200 x 400"], tall: [600, 800, "Tall 600 x 800"] };
-export const SAMPLES = { s1: { src: "imgs/showcase/1-dunes.jpg", name: "Dunes", ar: 0.625 }, s2: { src: "imgs/showcase/4-water.jpg", name: "Water", ar: 0.625 } };
+export const SAMPLES = {
+  s1: { src: "imgs/showcase/1-dunes.jpg", name: "Dunes", ar: 0.625 },
+  s2: { src: "imgs/showcase/4-water.jpg", name: "Water", ar: 0.625 },
+  s3: { src: "imgs/showcase/3-hands.jpg", name: "Violinist hands", ar: 0.625 },
+  s4: { src: "imgs/play/hero-sprinter.jpg", name: "Sprinter", ar: 0.625 },
+  s5: { src: "imgs/play/hero-climber.jpg", name: "Climber", ar: 0.625 },
+};
 
 export const uid = () => "i" + Math.random().toString(36).slice(2, 8);
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -92,13 +98,36 @@ export class History {
 
 // ---- storage ----
 const KEY = "symbolang.play.v1", PKEY = "symbolang.play.photos.v1";
-export function loadStore() {
+const readStore = (key) => {
   try {
-    const o = JSON.parse(localStorage.getItem(KEY) || "null");
+    const o = JSON.parse(localStorage.getItem(key) || "null");
     if (o && Array.isArray(o.comps) && o.comps.length) return { cur: o.cur, comps: o.comps.map((c) => ({ id: String(c.id), name: String(c.name || "Untitled").slice(0, 60), doc: cleanDoc(c.doc) })) };
   } catch {}
   return null;
+};
+// Two compositions are the same when name and content match; item ids are random, so compare without them.
+const sameKey = (c) => { const ids = c.doc.items.map((i) => i.id); return JSON.stringify([c.name, { ...c.doc, items: c.doc.items.map((i) => ({ ...i, id: "", maskBy: ids.indexOf(i.maskBy) })) }]); };
+export function mergeStores(main, extra) {
+  if (!main) return extra;
+  const seen = new Set(main.comps.map(sameKey)), ids = new Set(main.comps.map((c) => c.id)), comps = [...main.comps];
+  for (const c of extra?.comps || []) {
+    const k = sameKey(c); if (seen.has(k)) continue;
+    seen.add(k); const id = ids.has(c.id) ? uid() : c.id; ids.add(id); comps.push({ ...c, id });
+  }
+  return { cur: main.cur, comps };
 }
+// One-time move of what an earlier second playground page kept under its own keys. A legacy key is removed only after its content is safely written.
+const LEGACY = "symbolang.play2.v1", LEGACY_PREFS = "symbolang.play2.prefs";
+export const PREFS_KEY = "symbolang.play.prefs.v1";
+export function migrateLegacy() {
+  try {
+    const old = readStore(LEGACY);
+    if (old && saveStore(mergeStores(readStore(KEY), old))) localStorage.removeItem(LEGACY);
+    const p = localStorage.getItem(LEGACY_PREFS);
+    if (p !== null) { if (localStorage.getItem(PREFS_KEY) === null) localStorage.setItem(PREFS_KEY, p.replace('"_v1"', '"_classic"')); localStorage.removeItem(LEGACY_PREFS); }
+  } catch {}
+}
+export function loadStore() { return readStore(KEY); }
 export function saveStore(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch { return false; } }
 export function loadPhotos() { try { return JSON.parse(localStorage.getItem(PKEY) || "{}") || {}; } catch { return {}; } }
 export function savePhotos(p) { try { localStorage.setItem(PKEY, JSON.stringify(p)); return true; } catch { return false; } }

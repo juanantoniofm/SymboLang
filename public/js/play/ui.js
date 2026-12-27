@@ -2,11 +2,10 @@
 import { generate } from "./gen.js";
 import { measure } from "./measure.js";
 import { checkRule, validateLibrary } from "./rules.js";
-import { resolveColors, docSvg, esc } from "../play/render.js";
-import { encodePayload } from "../play/model.js";
+import { resolveColors, docSvg, esc } from "./render.js";
+import { SAMPLES, PREFS_KEY as PKEY } from "./model.js";
 
 const $ = (s, r = document) => r.querySelector(s);
-const PKEY = "symbolang.play2.prefs";
 const load = () => { try { return JSON.parse(localStorage.getItem(PKEY) || "{}") || {}; } catch { return {}; } };
 const fmt = (v) => (v === null || v === undefined ? "–" : !Number.isFinite(v) ? (v > 0 ? "∞" : "-∞") : Math.abs(v) >= 100 ? v.toFixed(0) : v.toFixed(2));
 const want = (r) => (Number.isFinite(r.lo) && Number.isFinite(r.hi) ? `${fmt(r.lo)} to ${fmt(r.hi)}` : Number.isFinite(r.lo) ? `≥ ${fmt(r.lo)}` : Number.isFinite(r.hi) ? `≤ ${fmt(r.hi)}` : "");
@@ -15,7 +14,7 @@ export function initRules(hook) {
   const prefs = { ruleset: "poster", k: "", avoid: 0, lock: false, pins: [], bans: [], ...load() };
   const save = () => { try { localStorage.setItem(PKEY, JSON.stringify(prefs)); } catch {} };
   let lib = null, last = null, busy = null;
-  const ready = fetch("js/play2/rules.json").then((r) => r.json()).then((j) => {
+  const ready = fetch("js/play/rules.json").then((r) => r.json()).then((j) => {
     const errs = validateLibrary(j); if (errs.length) { console.error("rules.json:", errs); hook.say("rules.json has errors: " + errs[0]); }
     lib = j; build(); return j;
   });
@@ -23,12 +22,12 @@ export function initRules(hook) {
   // ---- controls ----
   const set = $("#r-set"), kIn = $("#r-k"), avoid = $("#r-avoid"), seedIn = $("#r-seed"), lock = $("#r-lock"), chips = $("#r-chips");
   function build() {
-    set.innerHTML = lib.rulesets.map((s) => `<option value="${s.id}" title="${esc(s.desc)}">${esc(s.name)}</option>`).join("") + `<option value="_v1">Classic (v1, no rules)</option>`;
-    if (!lib.rulesets.some((s) => s.id === prefs.ruleset) && prefs.ruleset !== "_v1") prefs.ruleset = lib.rulesets[0].id;
+    set.innerHTML = lib.rulesets.map((s) => `<option value="${s.id}" title="${esc(s.desc)}">${esc(s.name)}</option>`).join("") + `<option value="_classic">Classic (no rules)</option>`;
+    if (!lib.rulesets.some((s) => s.id === prefs.ruleset) && prefs.ruleset !== "_classic") prefs.ruleset = lib.rulesets[0].id;
     set.value = prefs.ruleset; kIn.value = prefs.k; avoid.value = prefs.avoid; $("#r-avoid-o").textContent = prefs.avoid + "%"; lock.checked = !!prefs.lock;
     renderChips();
   }
-  const cur = () => (prefs.ruleset === "_v1" ? null : lib.rulesets.find((s) => s.id === prefs.ruleset));
+  const cur = () => (prefs.ruleset === "_classic" ? null : lib.rulesets.find((s) => s.id === prefs.ruleset));
   function renderChips() {
     const rs = cur(), inSet = new Set([...(rs?.rules || []), ...(rs?.base || [])]);
     chips.innerHTML = lib.rules.map((r) => {
@@ -61,7 +60,7 @@ export function initRules(hook) {
   const newSeed = () => Math.floor(Math.random() * 1e9);
   async function surprise() {
     await ready;
-    if (prefs.ruleset === "_v1") { const doc = hook.classic(); hook.replaceDoc(doc, "Classic Surprise (v1). Measured, not rule-driven."); last = { doc, ruleset: "_v1", seed: null, followed: [], base: [], avoided: [], report: reportFor(doc, []) }; renderWhy(); return; }
+    if (prefs.ruleset === "_classic") { const doc = hook.classic(); hook.replaceDoc(doc, "Classic Surprise. Measured, not rule-driven."); last = { doc, ruleset: "_classic", seed: null, followed: [], base: [], avoided: [], report: reportFor(doc, []) }; renderWhy(); return; }
     const t0 = performance.now();
     let seed = lock.checked && /^\d+$/.test(seedIn.value) ? +seedIn.value : newSeed(); seedIn.value = String(seed);
     const r = generate(lib, opts(seed)); last = r;
@@ -74,7 +73,11 @@ export function initRules(hook) {
   }
 
   // ---- why panel ----
-  const whyBody = $("#why-body"), whySum = $("#why-sum"), openA = $("#r-open");
+  const whyBody = $("#why-body"), whySum = $("#why-sum"), why = $("#why"), rbar = $("#rbar"), rulesB = $("#b-rules");
+  // both stay shut until asked for, and remember it
+  why.open = !!prefs.whyOpen; why.addEventListener("toggle", () => { prefs.whyOpen = why.open; save(); });
+  const showRules = (on) => { rbar.hidden = !on; rulesB.setAttribute("aria-expanded", String(on)); };
+  showRules(!!prefs.rulesOpen); rulesB.addEventListener("click", () => { prefs.rulesOpen = rbar.hidden; showRules(prefs.rulesOpen); save(); });
   const by = () => Object.fromEntries(lib.rules.map((r) => [r.id, r]));
   const STAT = { base: "base", followed: "followed", avoided: "skipped on purpose", free: "not chosen" };
   function row(x, R) {
@@ -90,17 +93,16 @@ export function initRules(hook) {
   }
   function renderWhy() {
     if (!lib) return;
-    if (!last) { whyBody.innerHTML = `<p class="hint">Press Surprise me. The rules it followed, and what they measure, show here.</p>`; whySum.textContent = ""; return; }
+    if (!last) { whyBody.innerHTML = `<p class="hint">Press Surprise me. The rules it followed, and what they measure, show here.</p>`; whySum.textContent = "not run yet"; return; }
     const R = by(), rep = last.report, grp = (s) => rep.filter((x) => s.includes(x.status));
     const inPlay = grp(["followed", "avoided"]), base = grp(["base"]), free = grp(["free"]);
     const met = rep.filter((x) => (x.status === "followed" || x.status === "base") && x.sat >= 0.95).length, n = rep.filter((x) => x.status === "followed" || x.status === "base").length;
-    whySum.textContent = last.seed != null ? `seed ${last.seed} · ${met} of ${n} met${last.unsatisfied?.length ? ` · ${last.unsatisfied.length} kept rule(s) could not be satisfied` : ""}` : "classic v1";
+    whySum.textContent = last.seed != null ? `${met} of ${n} met${last.unsatisfied?.length ? ` · ${last.unsatisfied.length} kept not satisfied` : ""}` : "none (classic)";
     const chosen = free.filter((x) => x.state === "ok" && x.sat >= 0.95);
-    whyBody.innerHTML = `${inPlay.length ? `<h3>Chosen rules</h3><ul class="wl">${inPlay.map((x) => row(x, R)).join("")}</ul>` : ""}
+    whyBody.innerHTML = `${last.seed != null ? `<p class="hint">Seed ${last.seed}</p>` : ""}${inPlay.length ? `<h3>Chosen rules</h3><ul class="wl">${inPlay.map((x) => row(x, R)).join("")}</ul>` : ""}
       ${base.length ? `<details><summary>Base rules (${base.filter((x) => x.sat >= 0.95).length}/${base.length} met)</summary><ul class="wl">${base.map((x) => row(x, R)).join("")}</ul></details>` : ""}
-      <details ${last.ruleset === "_v1" ? "open" : ""}><summary>Other rules measured here${chosen.length ? ` (${chosen.length} met by accident)` : ""}</summary><ul class="wl">${free.map((x) => row(x, R)).join("")}</ul></details>
+      <details ${last.ruleset === "_classic" ? "open" : ""}><summary>Other rules measured here${chosen.length ? ` (${chosen.length} met by accident)` : ""}</summary><ul class="wl">${free.map((x) => row(x, R)).join("")}</ul></details>
       <p class="hint">Keep: always follow this rule. Drop: never follow it. Rules not chosen are still measured, so you can see what the composition does by accident. Edits to layers re-measure live.</p>`;
-    openA.href = "playground.html#c=" + encodePayload(hook.getName(), hook.getDoc());
   }
   whyBody.addEventListener("click", (e) => {
     const k = e.target.closest("[data-keep]"), d = e.target.closest("[data-drop]"); if (!k && !d) return;
@@ -127,9 +129,9 @@ export function initRules(hook) {
     const items = [];
     for (let i = 0; i < n; i++) {
       await new Promise((r) => setTimeout(r));
-      const seed = base + i, r = prefs.ruleset === "_v1" ? { doc: hook.classic(), seed: null, followed: [], base: [], avoided: [], report: reportFor(hook.classic(), []), score: 0 } : generate(lib, opts(seed, { candidates: 12 }));
+      const seed = base + i, r = prefs.ruleset === "_classic" ? { doc: hook.classic(), seed: null, followed: [], base: [], avoided: [], report: reportFor(hook.classic(), []), score: 0 } : generate(lib, opts(seed, { candidates: 12 }));
       const cell = document.createElement("button"); cell.type = "button"; cell.className = "cell";
-      cell.innerHTML = `<div class="th">${docSvg(r.doc, { res, fontUrl: "", photoHref: (ref) => ({ s1: "imgs/showcase/1-dunes.jpg", s2: "imgs/showcase/4-water.jpg" }[ref] || "") })}</div><span>${r.seed ?? "v1"} · ${r.followed.filter((id) => !r.base.includes(id)).map((id) => by()[id].name).join(", ") || "base only"}</span>`;
+      cell.innerHTML = `<div class="th">${docSvg(r.doc, { res, fontUrl: "", photoHref: (ref) => SAMPLES[ref]?.src || "" })}</div><span>${r.seed ?? "classic"} · ${r.followed.filter((id) => !r.base.includes(id)).map((id) => by()[id].name).join(", ") || "base only"}</span>`;
       cell.addEventListener("click", () => { last = r; if (r.seed != null) seedIn.value = String(r.seed); hook.replaceDoc(r.doc, "Loaded from the sheet."); renderWhy(); dlg.close(); });
       grid.append(cell); items.push(r);
     }

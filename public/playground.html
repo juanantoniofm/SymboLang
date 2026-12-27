@@ -36,10 +36,12 @@
   <span class="sep"></span>
   <details class="menu" id="m-start"><summary class="tb">Starters</summary><div class="pop" id="pop-start"></div></details>
   <button class="tb" id="b-surprise" type="button">Surprise me</button>
+  <button class="tb" id="b-rules" type="button" aria-controls="rbar" aria-expanded="false" title="Choose which design rules Surprise me follows">Rules</button>
   <button class="tb" id="b-clear" type="button">Clear</button>
   <span class="sep"></span>
   <button class="tb" id="b-share" type="button">Copy link</button>
-  <details class="menu" id="m-export"><summary class="tb primary">Export</summary>
+  <button class="tb primary" id="b-save-img" type="button" title="Download a PNG at 2x">Save image</button>
+  <details class="menu" id="m-export"><summary class="tb">Export</summary>
     <div class="pop">
       <button type="button" data-ex="svg">Download SVG</button>
       <button type="button" data-ex="png">Download PNG (2x)</button>
@@ -49,6 +51,18 @@
   </details>
   <span class="status" id="status" role="status" aria-live="polite"></span>
 </div>
+
+<div class="rbar" id="rbar" role="group" aria-label="Rules for Surprise me" hidden>
+  <label>Ruleset <select id="r-set"></select></label>
+  <label title="How many of the ruleset's rules to follow. Blank: the ruleset decides.">Follow <input id="r-k" type="number" min="1" max="8" placeholder="auto"></label>
+  <label title="Chance that a chosen rule is deliberately skipped, to see what breaking it does.">Avoid <input id="r-avoid" type="range" min="0" max="100" value="0"><output id="r-avoid-o">0%</output></label>
+  <label>Seed <input id="r-seed" type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="random"></label>
+  <label class="chk"><input id="r-lock" type="checkbox"> keep seed</label>
+  <button class="tb primary" id="r-go" type="button">Generate</button>
+  <button class="tb" id="r-sheet" type="button" aria-haspopup="dialog">Contact sheet</button>
+  <div class="chips" id="r-chips" role="group" aria-label="Rules: click to cycle auto, always, never"></div>
+</div>
+<dialog id="r-dlg" aria-label="Contact sheet"><div class="dh"><b id="r-dlg-t">Contact sheet</b><span class="muted" id="r-dlg-s"></span><button type="button" class="tb" id="r-dlg-x">Close</button></div><div class="sheet" id="r-sheet-grid"></div></dialog>
 
 <div class="ws">
   <aside class="shelf" id="shelf" aria-label="Shelf">
@@ -85,6 +99,7 @@
   </main>
 
   <aside class="side" id="side" aria-label="Layers and properties">
+    <details class="why" id="why"><summary>Rules: <span id="why-sum">not run yet</span></summary><div id="why-body"><p class="hint">Press Surprise me. The rules it followed, and what they measure, show here.</p></div></details>
     <h2>Layers</h2>
     <ol class="layers" id="layers" aria-label="Layers, top first"></ol>
     <div id="insp"></div>

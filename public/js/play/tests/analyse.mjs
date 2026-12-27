@@ -1,6 +1,6 @@
 // Analysis: measure the shapes and the shipped starters, to mine rules from. Run via docs/design-rules/run.sh analyse
-import { ORDER, PATTERNS, EMB, LETTERS } from "../../play/model.js";
-import { STARTERS } from "../../play/starters.js";
+import { ORDER, PATTERNS, EMB, LETTERS } from "../model.js";
+import { STARTERS } from "../starters.js";
 import { shapeOf } from "../shapes.js";
 import { measure } from "../measure.js";
 const f = (v, n = 2) => (typeof v === "number" ? v.toFixed(n) : v);
@@ -19,9 +19,9 @@ for (const st of STARTERS) {
 console.log("\n== symmetry order of pieces over a (p,f) grid");
 for (const r of ORDER) { const o = new Set(); for (const p of [0.1, 0.5, 0.9]) for (const f of [0.1, 0.5, 0.9]) o.add(shapeOf("piece", r, p, f).sym); console.log(r.padEnd(8), [...o].sort((a, b) => a - b).join(","), " ang range", [0.1, 0.5, 0.9].map((p) => shapeOf("piece", r, p, 0.5).ang.toFixed(2)).join("/")); }
 
-console.log("\n== v1 'Surprise me' (200 draws): quantiles of measured features");
-import { surprise } from "../../play/starters.js";
-import { newDoc } from "../../play/model.js";
+console.log("\n== classic 'Surprise me' (200 draws): quantiles of measured features");
+import { surprise } from "../starters.js";
+import { newDoc } from "../model.js";
 const keys = ["inkShare", "heroDominance", "balance", "occupancy", "overlapShare", "fgCount", "silhouettes", "colors", "mirrorX", "latShare"];
 const rows = []; for (let i = 0; i < 200; i++) rows.push(measure(surprise(newDoc("land"))).d);
 for (const k of keys) { const v = rows.map((r) => r[k]).sort((a, b) => a - b); console.log(k.padEnd(14), "p10", f(v[20]), "p50", f(v[100]), "p90", f(v[180])); }

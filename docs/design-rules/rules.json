@@ -7,7 +7,7 @@
       "name": "One thing leads the eye",
       "family": "hierarchy",
       "meaning": "A composition reads in one glance when one layer clearly outweighs every other. Equal-weight layers compete, so the eye has nowhere to land.",
-      "mined": "Shipped starters: 4 of 10 have a single dominant layer (ratio 3 to 9); the v1 'Surprise me' median is 4.1 but p10 is 1.5, which is where its weak results come from.",
+      "mined": "Shipped starters: 4 of 10 have a single dominant layer (ratio 3 to 9); the classic 'Surprise me' median is 4.1 but p10 is 1.5, which is where its weak results come from.",
       "weight": 1.5,
       "params": {
         "ratio": {
@@ -36,7 +36,7 @@
       "name": "Enough ink, not a wall",
       "family": "weight",
       "meaning": "The share of the canvas that carries ink sets the mood: too little looks like scattered specks, too much loses the figure to the ground.",
-      "mined": "v1 'Surprise me' median is 0.03 (p90 0.05): the subject is too small. Starters sit at 0.02 to 0.06 but their layers touch and share a centre, which a scatter does not.",
+      "mined": "classic 'Surprise me' median is 0.03 (p90 0.05): the subject is too small. Starters sit at 0.02 to 0.06 but their layers touch and share a centre, which a scatter does not.",
       "weight": 1.5,
       "params": {
         "lo": {
@@ -166,7 +166,7 @@
       "name": "Few distinct silhouettes",
       "family": "vocabulary",
       "meaning": "Each distinct shape is a new word the viewer must learn. Repeating a few silhouettes makes a visual language; five different ones make a pile.",
-      "mined": "Starters use 1 to 3 distinct shapes (logos: 2 to 3, tags: 3). v1 'Surprise me' median is 4, p90 is 5.",
+      "mined": "Starters use 1 to 3 distinct shapes (logos: 2 to 3, tags: 3). classic 'Surprise me' median is 4, p90 is 5.",
       "weight": 1,
       "params": {
         "s": {

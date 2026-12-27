@@ -15,12 +15,17 @@ A parametric, two-axis variable TTF that encodes a 13-symbol visual language for
 ![Sample Minimumns](public/imgs/sample_min.png)
 ![Sample Maximums](public/imgs/sample_max.png)
 
+## Playground
+
+`public/playground.html`: compose pieces, patterns, emblems, letters, text and photos on a hex lattice. **Surprise me** follows the design rules (`docs/design-rules/`); **Rules** shows the controls. **Save image** downloads a 2x PNG; **Export** also gives SVG and HTML. Compositions are kept in the browser, and **Copy link** shares one (your own photos are not in the link).
+
 ## Build
 
 Everything runs in Docker (no host Python or Node).
 
 ```bash
 make fondue   # rebuild public/fonts/SymbolLang.ttf from foundry/build_symbolang.py
+make proof    # font proof sheets and the emblem gate, into archive/proof/
 make dist     # production site into dist/ (minified, content-hashed)
 make up       # dev site from public/ on http://localhost:8087
 ```
@@ -58,12 +63,14 @@ You can mix and match glyphs to create new ones.
 | `foundry/SPEC.md` | Technical spec, current state, known edge cases. |
 | `foundry/GUIDE.md` | Designer-facing guide. |
 | `public/js/symbolang-geo.js` | Piece geometry, single source (ES module). `foundry/loved_geo.py` is its Python port. |
+| `public/js/playground.js`, `public/js/play/` | The playground. |
+| `docs/design-rules/` | Design rules (`rules.yaml`), their build and tests (`run.sh test`, `run.sh build`). |
 | `scripts/dist.mjs` | Production build (esbuild), run by `make dist`. |
 | `README.md` | This file. |
 
 ## Status
 
-Release 0.6. Licence to be decided. Font and foundry script are stable and tested. The 3×3 master grid renders cleanly at all corners and interpolates smoothly in between. See `SPEC.md` for the pending items (notably: v5 preview HTML not yet rebuilt, and a few hand-tuned parameter tables that are brittle if new masters are added).
+Release 0.6. Licence to be decided. Font and foundry script are stable and tested. The 3×3 master grid renders cleanly at all corners and interpolates smoothly in between. See `SPEC.md` for the pending items (notably a few hand-tuned parameter tables that are brittle if new masters are added).
 
 ## License
 

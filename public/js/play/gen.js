@@ -1,6 +1,6 @@
 // Generator: choose rules (from a ruleset), run their `gen` ops to build candidate compositions, check them
 // against every followed rule, keep the best. Everything is seeded: same seed + same choices = same result.
-import { newItem, newDoc, ORDER, PATTERNS, EMB, LETTERS, A, RH, SAMPLES, uid, clamp } from "../play/model.js";
+import { newItem, newDoc, ORDER, PATTERNS, EMB, LETTERS, A, RH, SAMPLES, uid, clamp } from "./model.js";
 import { shapeOf } from "./shapes.js";
 import { measure, DARK } from "./measure.js";
 import { sampleParams, checkRule, parseSelector, selMatch, envFor, defaultParams, FN } from "./rules.js";

@@ -1,7 +1,6 @@
-# Design rules (playground v2, experiment)
+# Design rules
 
-A small data language for design knowledge, and a generator that builds compositions by choosing which rules to follow.
-Hidden page: `public/playground_v2.html` (noindex, no links to it). Code: `public/js/play2/`. Rules: author them in **`rules.yaml`** (the single source of truth, human edited). `docs/design-rules/run.sh build` validates it and writes `rules.json` here and the browser copy `public/js/play2/rules.json` (the browser keeps loading JSON). A test fails if the YAML and the JSON disagree.
+A small data language for design knowledge, and a generator that builds compositions by choosing which rules to follow. It drives **Surprise me** in the playground (`public/playground.html`; the controls are behind the **Rules** button). Code: `public/js/play/`. Rules: author them in **`rules.yaml`** (the single source of truth, human edited). `docs/design-rules/run.sh build` validates it and writes `rules.json` here and the browser copy `public/js/play/rules.json` (the browser keeps loading JSON). A test fails if the YAML and the JSON disagree.
 
 Run tests / analysis in Docker (node 24.24.0): `docs/design-rules/run.sh test`, `docs/design-rules/run.sh analyse`.
 
@@ -12,8 +11,8 @@ A **rule** is a YAML mapping (shown as JSON in the browser) with a measurable cl
 | field | meaning |
 |---|---|
 | `id`, `name`, `family` | kebab id, short title, group |
-| `meaning` | why it works visually (prose, shown in the Why panel) |
-| `mined` | what the shipped starters / v1 Surprise showed (evidence) |
+| `meaning` | why it works visually (prose, shown in the Rules panel) |
+| `mined` | what the shipped starters / classic Surprise showed (evidence) |
 | `params` | `{name: {min, def, max, step?}}` or `{oneOf: [...]}`. Sampled once per generation |
 | `select` | up to two variables bound to layers: `{"a": "role=bg", "b": "role=hero,sym>=6"}` |
 | `quantifier` | `any` (default: best binding counts) or `all` (worst counts) |
@@ -67,7 +66,7 @@ Rewritten with them: `equidistant-array` (`if(count(group(a)) >= 3, spacingCV(a)
 - `cov`, `ink` of a masked layer are **visible** values: mask shape AND the target (photo/panel) must both have ink. Items with opacity < 0.03 are not layers.
 - `contrast(a)` for the hero composites the lower layers cell by cell (photos as mid grey) instead of using the doc backdrop or a constant.
 - `spacingCV` is the variation of minimum-spanning-tree edge lengths of the group (two far-apart pairs no longer score 0).
-- Pinned rules (keep) are hard: the generator draws up to 8x more candidates until all pins are met; if none is, `result.unsatisfied` lists them and the Why panel says "could not satisfy". Known limit: symmetry order is a thresholded bitmap overlap (88%), treat it as an estimate.
+- Pinned rules (keep) are hard: the generator draws up to 8x more candidates until all pins are met; if none is, `result.unsatisfied` lists them and the Rules panel says "could not satisfy". Known limit: symmetry order is a thresholded bitmap overlap (88%), treat it as an estimate.
 
 ## 2. Rules (19) and rulesets (5)
 
@@ -80,7 +79,7 @@ Rulesets: poster, contrast, turn, lattice, wild.
 ## 3. What the analysis found (`run.sh analyse`)
 
 - The ten shipped starters have ink share 0.02 to 0.06 (card: 0.31), 1 to 2 colours, rotations on the 15 degree grid, 5 of 10 mirror-symmetric (0.84 to 1.0), logos nest at ratios 2.0 to 2.5.
-- v1 'Surprise me' (200 draws): ink share median 0.03, 3x3 occupancy median 0.22, overlap 0.00, median 4 distinct silhouettes (starters: 1 to 3), no shared centres. Small share is not the defect (starters are small too); the defect is unrelated layers (no overlap, no shared centre, too many shapes).
+- Classic 'Surprise me' (no rules, 200 draws): ink share median 0.03, 3x3 occupancy median 0.22, overlap 0.00, median 4 distinct silhouettes (starters: 1 to 3), no shared centres. Small share is not the defect (starters are small too); the defect is unrelated layers (no overlap, no shared centre, too many shapes).
 - Shapes: angularity ranges from seal 0.00 and currents 0.37 to notch, tessera, cubes 1.00. Six-fold symmetry: notch, fold, flake (some params), rings (12). Glyph coverage: D, Q, M, H and the Ŏ emblem are high (above 0.6); most emblems are under 0.3, so they make poor photo masks.
 - No saved owner compositions were available (they live in the owner's browser storage), so only the starters were mined.
 
@@ -93,6 +92,6 @@ Rulesets: poster, contrast, turn, lattice, wild.
 5. 'Keep' and 'drop' are stored in this browser only. Should they be exported as a ruleset the owner edits by hand?
 6. Roles are inferred (largest ink = hero). Should compositions be able to declare roles instead?
 7. Rules for text, panels and multi-photo layouts are missing; are they in scope?
-8. Photo masks: only 2 sample photos exist, and the thin emblems make bad masks. Restrict to heavy letters, or add thicker emblems?
+8. Photo masks: the thin emblems make bad masks. Restrict to heavy letters, or add thicker emblems?
 9. Which of the generated shapes are "good" is my judgement from thumbnails. A 'like' button that feeds rule weights would learn from the owner instead.
 10. Should the DSL live in its own repo/spec with a version number before Codex review freezes it?

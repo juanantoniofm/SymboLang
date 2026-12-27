@@ -27,8 +27,7 @@ python build_symbolang.py                          # -> ./fonts/SymbolLang.ttf
 python build_symbolang.py -o path/Font.ttf         # custom output
 python build_symbolang.py --keep-masters           # keep 9 master TTFs
 make fondue                                        # standard build target
-make proof                                         # emblem proof sheet -> archive/proof/emblems.html
-python foundry/proof_loved.py                      # loved pieces proof -> archive/proof/loved.html (font embedded)
+make proof                                         # proof sheets + emblem gate (Docker) -> archive/proof/
 ```
 
 ### Architecture
@@ -97,7 +96,7 @@ angles move — which is what keeps the three masters point-compatible for `varL
 | ő U+0151 | emblem_torsion | — | hooked anticlockwise→lean→hooked clockwise | wide |
 | ơ U+01A1 | emblem_fork | — | tight fork on a long trunk→open Y→ring of splayed Vs | wide |
 
-The last six were promoted from `foundry/lab/emblem-lab.html`.
+The last six were promoted from lab concepts.
 
 Point budget per master: bars 96, blades 48, rosette 144, corona 288, halftone 288,
 rays 88, interfere 56, knot 108, counterpoise 18, fracture 18, torsion 60,

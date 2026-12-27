@@ -1,7 +1,7 @@
 // rules.yaml (source of truth, human edited) -> rules.json (what the browser loads). Validates before writing.
 import { readFileSync, writeFileSync } from "node:fs";
 import { parse } from "yaml";
-import { validateLibrary } from "../../public/js/play2/rules.js";
+import { validateLibrary } from "../../public/js/play/rules.js";
 const dir = new URL("./", import.meta.url);
 const lib = parse(readFileSync(new URL("rules.yaml", dir), "utf8"));
 const errs = validateLibrary(lib);

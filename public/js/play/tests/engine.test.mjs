@@ -8,8 +8,8 @@ import { shapeOf, angularity } from "../shapes.js";
 import { measure } from "../measure.js";
 import { validateRule, validateLibrary, checkRule, parseSelector, selMatch } from "../rules.js";
 import { generate } from "../gen.js";
-import { newItem, newDoc, cleanDoc, encodePayload, decodePayload } from "../../play/model.js";
-import { surprise } from "../../play/starters.js";
+import { newItem, newDoc, cleanDoc, encodePayload, decodePayload } from "../model.js";
+import { surprise } from "../starters.js";
 
 const lib = JSON.parse(readFileSync(new URL("../rules.json", import.meta.url)));
 const byId = Object.fromEntries(lib.rules.map((r) => [r.id, r]));
@@ -65,7 +65,7 @@ test("rules: library validates; every expression parses; broken rules are caught
   const s = parseSelector("role=bg, ang>=0.7,groupSize>=3"); assert.equal(s.length, 3); assert.ok(selMatch(s, { role: "bg", ang: 0.8, groupSize: 3 })); assert.ok(!selMatch(s, { role: "hero", ang: 0.8, groupSize: 3 }));
   assert.throws(() => parseSelector("ang ~ 3"));
 });
-test("public/js/play2/rules.json is a copy of docs/design-rules/rules.json", () => {
+test("public/js/play/rules.json is a copy of docs/design-rules/rules.json", () => {
   let a; try { a = readFileSync(new URL("../../../../docs/design-rules/rules.json", import.meta.url), "utf8"); } catch { return; }
   assert.equal(a, readFileSync(new URL("../rules.json", import.meta.url), "utf8"));
 });
@@ -87,16 +87,16 @@ test("generator: pins, bans and avoid are honoured", () => {
   const q = generate(lib, { ruleset: "poster", seed: 3, k: 6, bans: ["equidistant-array", "glyph-mask-photo"] }); assert.ok(!q.followed.includes("equidistant-array") && !q.followed.includes("glyph-mask-photo"));
   const v = generate(lib, { ruleset: "poster", seed: 3, k: 4, avoid: 1 }); assert.equal(v.avoided.length, 4); assert.equal(v.followed.length, v.base.length);
 });
-test("generator: followed rules are met, and beat the v1 Surprise on the base rules", () => {
+test("generator: followed rules are met, and beat the classic Surprise on the base rules", () => {
   const base = lib.rulesets[0].base, sats = (M) => base.map((id) => checkRule(byId[id], M).sat);
-  let v1 = 0, v2 = 0, followed = 0, nf = 0; const N = 24;
+  let plain = 0, ruled = 0, followed = 0, nf = 0; const N = 24;
   for (let i = 0; i < N; i++) {
-    const old = measure(surprise(newDoc("land"))); v1 += sats(old).reduce((a, b) => a + b, 0) / base.length;
-    const r = generate(lib, { ruleset: "poster", seed: 100 + i, candidates: 12 }); v2 += sats(r.M).reduce((a, b) => a + b, 0) / base.length;
+    const old = measure(surprise(newDoc("land"))); plain += sats(old).reduce((a, b) => a + b, 0) / base.length;
+    const r = generate(lib, { ruleset: "poster", seed: 100 + i, candidates: 12 }); ruled += sats(r.M).reduce((a, b) => a + b, 0) / base.length;
     r.report.filter((x) => x.status === "followed").forEach((x) => { followed += x.sat; nf++; });
   }
-  console.log(`  base-rule satisfaction: v1 ${(v1 / N).toFixed(2)} -> v2 ${(v2 / N).toFixed(2)}; chosen-rule satisfaction ${(followed / nf).toFixed(2)} over ${nf} rule instances`);
-  assert.ok(v2 / N > v1 / N + 0.1, "v2 must beat v1 on the shared base rules");
+  console.log(`  base-rule satisfaction: classic ${(plain / N).toFixed(2)} -> rules ${(ruled / N).toFixed(2)}; chosen-rule satisfaction ${(followed / nf).toFixed(2)} over ${nf} rule instances`);
+  assert.ok(ruled / N > plain / N + 0.1, "rules must beat classic on the shared base rules");
   assert.ok(followed / nf > 0.6, "most chosen rules are actually satisfied");
 });
 
@@ -193,4 +193,16 @@ test("rules.yaml (source) and rules.json (browser copy) agree, and the rewritten
   const y = yaml.parse(readFileSync(new URL("../../../../docs/design-rules/rules.yaml", import.meta.url), "utf8"));
   assert.deepEqual(y, lib, "run docs/design-rules/run.sh build after editing rules.yaml"); assert.deepEqual(validateLibrary(y), []);
   assert.match(byId["equidistant-array"].measure, /count\(group\(a\)\)/); assert.equal(byId["silhouette-distinct"].select.where, "adjacent(a, b)"); assert.match(byId["twin-hue"].select.where, /visible_overlap/);
+});
+
+import { mergeStores } from "../model.js";
+test("storage: merging a legacy store loses nothing and adds no duplicates", () => {
+  const comp = (id, name, size) => ({ id, name, doc: doc([I("piece", "seal", { size })]) });
+  const main = { cur: "a", comps: [comp("a", "One", 100)] };
+  const extra = { cur: "b", comps: [comp("b", "One", 100), comp("a", "Two", 200), comp("c", "One", 120)] };
+  const m = mergeStores(main, extra);
+  assert.deepEqual(m.comps.map((c) => c.name + c.doc.items[0].size), ["One100", "Two200", "One120"]);
+  assert.equal(new Set(m.comps.map((c) => c.id)).size, 3); assert.equal(m.cur, "a");
+  assert.equal(mergeStores(m, extra).comps.length, 3, "running it again adds nothing");
+  assert.equal(mergeStores(null, extra), extra);
 });

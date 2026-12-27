@@ -1,8 +1,9 @@
 // SymboLang playground: a layered composer on a hex lattice.
 import { pieces, toD } from "./symbolang-geo.js";
-import { ORDER, PATTERNS, EMB, LETTERS, NAMES, EMB_NAMES, LETTER_NAMES, COLORS, BLENDS, SIZES, SAMPLES, A, RH, newItem, newDoc, cleanDoc, encodePayload, decodePayload, History, loadStore, saveStore, loadPhotos, savePhotos, clamp, uid } from "./play/model.js";
+import { ORDER, PATTERNS, EMB, LETTERS, NAMES, EMB_NAMES, LETTER_NAMES, COLORS, BLENDS, SIZES, SAMPLES, A, RH, newItem, newDoc, cleanDoc, encodePayload, decodePayload, History, loadStore, saveStore, migrateLegacy, loadPhotos, savePhotos, clamp, uid } from "./play/model.js";
 import { NS, esc, ax, hasPhase, hasForm, itemLabel, localBox, maskSources, itemGroup, maskDefs, bgMarkup, latticeDefs, nearestLattice, xform, isGeo } from "./play/render.js";
 import { STARTERS, surprise } from "./play/starters.js";
+import { initRules } from "./play/ui.js";
 import { exportSvg, exportPng, exportHtml, download, copyText } from "./play/export.js";
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -536,7 +537,8 @@ $("#b-grid").addEventListener("click", () => { S.grid = !S.grid; gridR.style.dis
 function replaceDoc(doc, msg) { S.doc = doc; S.sel = null; renderAll(); commit(); if (msg) say(msg); }
 $("#pop-start").innerHTML = STARTERS.map((s) => `<button type="button" data-st="${s.id}">${s.name}</button>`).join("");
 $("#pop-start").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const s = STARTERS.find((x) => x.id === b.dataset.st); replaceDoc(s.make(), s.name + " loaded. Undo brings your last one back."); $("#m-start").open = false; });
-$("#b-surprise").addEventListener("click", () => replaceDoc(surprise(S.doc), "Surprise. Again, or Undo."));
+const rules = initRules({ getDoc: () => S.doc, replaceDoc, say, classic: () => surprise(S.doc) });
+$("#b-surprise").addEventListener("click", () => rules.surprise());
 $("#b-clear").addEventListener("click", () => { const d = newDoc(); d.w = S.doc.w; d.h = S.doc.h; d.bg = { ...S.doc.bg }; replaceDoc(d, "Cleared. Undo brings it back."); });
 $("#b-share").addEventListener("click", async () => { doPersistNow(); await copyText(location.href); say("Link copied. It holds the whole composition, not your photos."); });
 // menus: fixed popups so the scrolling toolbar cannot clip them
@@ -546,21 +548,24 @@ $$("details.menu").forEach((d) => d.addEventListener("toggle", () => {
   p.style.top = r.bottom + 4 + "px"; p.style.left = Math.max(8, Math.min(r.left, innerWidth - 220)) + "px";
 }));
 document.addEventListener("pointerdown", (e) => { if (!e.target.closest("details.menu")) $$("details.menu[open]").forEach((d) => (d.open = false)); });
-$("#m-export .pop").addEventListener("click", async (e) => {
-  const b = e.target.closest("button"); if (!b) return; $("#m-export").open = false; doPersistNow();
+async function exportAs(kind) {
+  doPersistNow();
   const base = "symbolang-" + (S.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "composition");
   try {
-    if (b.dataset.ex === "svg") { download(base + ".svg", new Blob([await exportSvg(S.doc, S.photos)], { type: "image/svg+xml" })); say("SVG saved."); }
-    else if (b.dataset.ex === "png") { download(base + "@2x.png", await exportPng(S.doc, S.photos, 2)); say("PNG saved (2x)."); }
-    else if (b.dataset.ex === "copy-svg") { await copyText(await exportSvg(S.doc, S.photos)); say("SVG copied."); }
-    else if (b.dataset.ex === "copy-html") { await copyText(await exportHtml(S.doc, S.photos)); say("HTML and CSS copied."); }
+    if (kind === "svg") { download(base + ".svg", new Blob([await exportSvg(S.doc, S.photos)], { type: "image/svg+xml" })); say("SVG saved."); }
+    else if (kind === "png") { download(base + "@2x.png", await exportPng(S.doc, S.photos, 2)); say("PNG saved (2x)."); }
+    else if (kind === "copy-svg") { await copyText(await exportSvg(S.doc, S.photos)); say("SVG copied."); }
+    else if (kind === "copy-html") { await copyText(await exportHtml(S.doc, S.photos)); say("HTML and CSS copied."); }
   } catch (err) { say("Export failed: " + err.message); }
-});
+}
+$("#m-export .pop").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; $("#m-export").open = false; exportAs(b.dataset.ex); });
+$("#b-save-img").addEventListener("click", () => exportAs("png"));
 
 // ---------- boot ----------
 document.addEventListener("symbolang:accent", () => renderOverlay());
 addEventListener("resize", renderOverlay);
 function boot() {
+  migrateLegacy();
   const st = loadStore();
   if (st) { S.comps = st.comps; S.cur = S.comps.some((c) => c.id === st.cur) ? st.cur : S.comps[0].id; }
   else { const c = { id: uid(), name: "Untitled", doc: STARTERS.find((s) => s.id === "banner").make() }; S.comps = [c]; S.cur = c.id; }
@@ -575,6 +580,6 @@ function boot() {
   S.hist = new History(S.doc);
   // brand-new visitors: Escape back to an empty canvas with a clear
   renderAll(); persist();
-  window.__play = { S, exportSvg, exportPng, addItem, select, undo, redo };
+  window.__play = { S, rules, exportSvg, exportPng, addItem, select, undo, redo };
 }
 boot();

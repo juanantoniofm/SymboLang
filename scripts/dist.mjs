@@ -11,6 +11,9 @@ mkdirSync(OUT, { recursive: true });
 // copy all but js/css (those are rebuilt); html is rewritten below
 cpSync(SRC, OUT, { recursive: true, filter: (p) => !/^public\/(js|css)(\/|$)/.test(p) });
 
+// fetched at runtime, so not bundled
+cpSync(join(SRC, "js/play/rules.json"), join(OUT, "js/play/rules.json"));
+
 const top = (d, ext) => readdirSync(join(SRC, d)).filter((f) => f.endsWith(ext)).map((f) => `${d}/${f}`);
 const htmls = readdirSync(SRC).filter((f) => f.endsWith(".html"));
 const pages = htmls.map((f) => [f, readFileSync(join(SRC, f), "utf8")]);

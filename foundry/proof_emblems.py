@@ -63,7 +63,7 @@ def masters(g):
     out = {}
     for m in B.POSITIONS:
         pen = ContourPen()
-        g.draw(pen, **g.params[("mid", m)])
+        g.draw(pen, **g.draw.grid[("mid", m)])
         out[m] = pen.contours
     return out
 

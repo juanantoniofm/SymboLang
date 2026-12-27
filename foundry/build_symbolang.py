@@ -695,7 +695,7 @@ draw_emblem_rays.grid = no_wght(RAYS_MORF)
 
 
 # =====================================================================
-# Emblems, wave 3 family 1 — promoted from foundry/lab/emblem-lab.html.
+# Emblems, wave 3 family 1 — promoted from lab concepts.
 #
 # All three lab concepts were authored with fill-rule="evenodd" and their look
 # depends on contours crossing. TrueType fills NONZERO and this build has no
@@ -926,7 +926,7 @@ draw_emblem_knot.grid = no_wght(KNOT_MORF)
 
 
 # =====================================================================
-# Emblems, wave 3 family 2 — promoted from foundry/lab/emblem-lab.html
+# Emblems, wave 3 family 2 — promoted from lab concepts
 # with the adjustments the user asked for. All three are nonzero-safe the
 # easy way: no contour ever overlaps another, so nonzero and evenodd agree
 # trivially. The gate in proof_emblems.py covers them, which matters here
