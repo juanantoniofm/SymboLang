@@ -1,0 +1,180 @@
+public/downloads.html
+  s_7c7e7187cb99a4::t_a33e981d608f81 9,20-21
+  s_a9ccf43447ae64::t_bb10cfaa9902b5 2-8,10-13,15-19,22-32,34-35,37
+  s_7c7e7187cb99a4::t_aca1a1567802b9 36
+  s_58a7fe644fb341::t_6ae97029bfec11 14
+public/index.html
+  s_58a7fe644fb341::t_6ae97029bfec11 18
+  s_a9ccf43447ae64::t_010df17542cde9 98
+  s_a9ccf43447ae64::t_1bc2bde564b38b 2-9,12-17,19-34,37-46,48-49,51-54,57-72,77-79,92-97,99-100,102-104,107-111,113-114,116,118-119,122,125-128
+  s_9e174b4cd03046::t_91a88767223915 75-76
+  s_7c7e7187cb99a4::t_a33e981d608f81 10-11,74,80-91,105-106,112,120-121,123-124
+public/js/play/render.js
+  s_58a7fe644fb341::t_6395ca0ba5e3b3 66,147-148
+  s_58a7fe644fb341::t_b4fc6e2367ef9a 1-65,67-99,101-146,149-153
+  s_58a7fe644fb341::t_fcfbcb475f8b13 100
+public/js/playground.js
+  s_58a7fe644fb341::t_e54863da5e9b33 38,52-58,60-61,63
+  s_7c7e7187cb99a4::t_eb62976f6d4be9 367,498
+  s_58a7fe644fb341::t_6395ca0ba5e3b3 27,292,323,350,353
+  s_58a7fe644fb341::t_31cb5dc52bb85c 1-26,28-37,39-51,62,64-73,75-96,98,100-159,162-216,218-219,221,223-224,227,231-278,280-287,289-291,293-300,302-317,320-322,324-334,336-349,351-352,354-366,368-392,394-471,473-497,499
+  s_58a7fe644fb341::t_b80b2b27e44589 59
+  s_58a7fe644fb341::t_e265f8532d7dda 97,99,220,222,225-226,228-230
+  s_40b1b05bcda445::t_0ac348594233cb 500-534,536-541,543-556,558-561,563
+public/playground.html
+  s_a9ccf43447ae64::t_df6edce285d3d7 6
+  s_58a7fe644fb341::t_e93b8a8ca3f2a7 7,13-14,18,22,25-47,49-51,53-58,60-71,73-78,80-82,84-93
+  s_7c7e7187cb99a4::t_206a925c1e4e7c 1-2,5,8-9,11,15-17,19-21,24,52,72,83,94
+  s_40b1b05bcda445::t_ec9dedd588a192 23
+public/showcase.html
+  s_2bcf7b6906bf0e::t_4e316779be2968 195
+  s_2bcf7b6906bf0e::t_188e82908be09c 2,4-9,11,13,16-18,20-22,27-28,30,32-36,39-43,45-48,50-53,56-57,59-65,68-69,86,88,90,92-94,97-98,103-104,111,141-142,162-163,167-169,171-186,188,190-192,194,196-198,200,203
+  s_9e174b4cd03046::t_042b4766a2532c 10,12,19,23-26,31,37-38,54-55,58,70-79,82-85,87,89,91,95-96,99-100,105-110,112-138,144-148,150-152,155-156,164-166,193
+  s_9e174b4cd03046::t_91a88767223915 143,149,153-154,157-159
+  s_9e174b4cd03046::t_eeca76d7be9a30 29
+public/js/theme.js
+  s_7c7e7187cb99a4::t_1cb81a1eac63a9 1-108
+public/js/sym-mark.js
+  s_57cace4a6f8776::t_19e832a6a73a75 1-139,141-209
+  s_57cace4a6f8776::t_090f24651c0c5a 140
+public/js/pieces.js
+  s_58a7fe644fb341::t_6ae97029bfec11 1-144
+public/css/pieces.css
+  s_58a7fe644fb341::t_6ae97029bfec11 1-65
+README.md
+  s_7c7e7187cb99a4::t_20cc3654a2f456 1,65
+public/css/showcase.css
+  s_9e174b4cd03046::t_61be0fa851fc63 170
+  s_2bcf7b6906bf0e::t_912c6dc62d05c1 121
+  s_9e174b4cd03046::t_eeca76d7be9a30 57-58
+  s_2bcf7b6906bf0e::t_74801bd5c41ab7 1-55,60-105,108-110,112-120,122-124,126-132,153-156,158,161,166,168-169,188,190-202,205-212,217-220,222,224,227-228,241-243,245-251,253-260,264-269,273-274,276-278,280
+  s_9e174b4cd03046::t_2d05c78e494e2f 214-216
+  s_9e174b4cd03046::t_3885afcbd48007 56,59,133-137,139-147,149-152,157,159-160,162-165,167,171-172,174-182,185-187,189,203-204,213,229-240,244,252,261-263,270-272,275,279
+  s_9e174b4cd03046::t_4b74f5bc56a512 125,138,148
+  s_2bcf7b6906bf0e::t_5feedd44afdff1 221,223,225-226
+  s_9e174b4cd03046::t_03f2ee8d754a44 173,183-184
+  s_2bcf7b6906bf0e::t_bda8cd54fe6021 106-107,111
+public/css/site.css
+  s_9e174b4cd03046::t_91a88767223915 70
+  s_a9ccf43447ae64::t_efaf4bd605992e 3-9,12-29,31-69,79-98,100-103
+  s_7c7e7187cb99a4::t_7977e878f2285e 1-2,10-11,30,71-78
+  s_a9ccf43447ae64::t_beabebda8abbda 99
+public/js/play/model.js
+  s_58a7fe644fb341::t_f99a84efef16ef 1-20,22-54,56-104
+  s_58a7fe644fb341::t_6395ca0ba5e3b3 21,55
+public/js/play/starters.js
+  s_58a7fe644fb341::t_69cb5841440b92 21-22
+  s_58a7fe644fb341::t_4d97db65e16b3b 25-29
+  s_58a7fe644fb341::t_fcfbcb475f8b13 1-4,6-20,23-24,30-79
+  s_58a7fe644fb341::t_6395ca0ba5e3b3 5
+public/js/showcase.js
+  s_9e174b4cd03046::t_61be0fa851fc63 76
+  s_9e174b4cd03046::t_b22b4705f5bb44 156-157
+  s_9e174b4cd03046::t_91a88767223915 127,166
+  s_9e174b4cd03046::t_ebfddfea6b763f 2-7,21,35,40-41,43,45,47,50,59,61-62,64-68,70-72,74-75,80-82,86-106,108-126,128-130,132,135,137-140,145-146,154,159-165,177-178,180,182,186
+  s_2bcf7b6906bf0e::t_d9e3cedd82ebdd 1,18-20,22,25-34,36-39,42,44,46,48-49,51-58,60,63,69,73,77-79,83-85,107,131,133-134,136,141-144,147-153,155,158,167-176,179,181,183-185,187-188
+  s_2bcf7b6906bf0e::t_dcd204fcacb9cc 23-24
+  s_2bcf7b6906bf0e::t_5146e6061fea52 8-17
+public/pieces.html
+  s_58a7fe644fb341::t_6ae97029bfec11 1-77
+public/js/site.js
+  s_9e174b4cd03046::t_91a88767223915 46,49,52
+  s_a9ccf43447ae64::t_010df17542cde9 38
+  s_a9ccf43447ae64::t_efaf4bd605992e 9-12,14-37,39-44,57,71-111
+  s_7c7e7187cb99a4::t_7977e878f2285e 1-8,13,45,47-48,50-51,53-56,58-70
+public/css/playground.css
+  s_58a7fe644fb341::t_832122aec72306 109
+  s_7c7e7187cb99a4::t_206a925c1e4e7c 11
+  s_58a7fe644fb341::t_38c59812d3714e 1-10,12-107
+  s_58a7fe644fb341::t_6395ca0ba5e3b3 108
+  s_0840a391e9bbcb::t_b32dfaa4696ca5 110-116
+public/js/symbolang-geo.js
+  s_2bcf7b6906bf0e::t_7fe34f5469e675 1-62
+public/js/play/export.js
+  s_58a7fe644fb341::t_6395ca0ba5e3b3 28
+  s_58a7fe644fb341::t_1b6c10e6af136b 1-27,29-58
+public/mark-demo.html
+  s_57cace4a6f8776::t_da3e5d07858990 1-181
+public/js/symbolang-geo.mjs
+  s_17f3a3a5a7db05::t_b6ec6fc430786b 1-62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e9d8a4d8ddee7a7f7b6d6a3366e558340b44ec20",
+  "prompts": {},
+  "sessions": {
+    "s_0840a391e9bbcb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "60924be5-3dcf-4fc6-9dc7-2a924ff16538",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "juanantoniofm <juanantoniofm.11@gmail.com>"
+    },
+    "s_17f3a3a5a7db05": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a9e81185-eb36-4d59-9374-7c01638730a7",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "juanantoniofm <juanantoniofm.11@gmail.com>"
+    },
+    "s_2bcf7b6906bf0e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "97b243cd-86a8-499e-8aee-b1a3adf1ea36",
+        "model": "unknown"
+      },
+      "human_author": "juanantoniofm <juanantoniofm.11@gmail.com>"
+    },
+    "s_40b1b05bcda445": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5e64d23b-62e3-44d4-8ff2-9d8dd406daf8",
+        "model": "unknown"
+      },
+      "human_author": "juanantoniofm <juanantoniofm.11@gmail.com>"
+    },
+    "s_57cace4a6f8776": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a51c32e4-991b-4e70-ad83-a50cd9ff5b3e",
+        "model": "unknown"
+      },
+      "human_author": "juanantoniofm <juanantoniofm.11@gmail.com>"
+    },
+    "s_58a7fe644fb341": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "370b8c82-3d24-49ba-b3e3-c990b95d3111",
+        "model": "unknown"
+      },
+      "human_author": "juanantoniofm <juanantoniofm.11@gmail.com>"
+    },
+    "s_7c7e7187cb99a4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a39eb02d-8039-4a3d-b765-e8093c56328e",
+        "model": "unknown"
+      },
+      "human_author": "juanantoniofm <juanantoniofm.11@gmail.com>"
+    },
+    "s_9e174b4cd03046": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "029be0ab-cff9-4d3e-ae5b-921d63047d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "juanantoniofm <juanantoniofm.11@gmail.com>"
+    },
+    "s_a9ccf43447ae64": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e08cd-d38d-4278-b3c1-d321574ae6f3",
+        "model": "unknown"
+      },
+      "human_author": "juanantoniofm <juanantoniofm.11@gmail.com>"
+    }
+  }
+}
