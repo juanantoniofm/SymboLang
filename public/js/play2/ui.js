@@ -81,7 +81,7 @@ export function initRules(hook) {
     const state = x.state === "na" ? "n/a" : x.state === "error" ? "error" : null, pct = Math.round((x.sat || 0) * 100), pinned = prefs.pins.includes(x.id), banned = prefs.bans.includes(x.id);
     const p = x.params && Object.keys(x.params).length ? Object.entries(x.params).map(([k, v]) => `${k} ${typeof v === "number" ? +v.toFixed(2) : v}`).join(", ") : "";
     return `<li class="wr ${x.status} ${x.sat >= 0.95 ? "ok" : x.sat >= 0.5 ? "mid" : "bad"}" data-r="${x.id}">
-      <div class="wt"><b>${esc(x.name)}</b> <span class="tag">${STAT[x.status]}</span></div>
+      <div class="wt"><b>${esc(x.name)}</b> <span class="tag">${STAT[x.status]}</span>${x.unmet ? `<span class="tag unmet" title="You pinned this rule. After many tries no candidate met it.">could not satisfy</span>` : ""}</div>
       <div class="wv">${state ? `<i>${state}: no layer matches</i>` : `measured <b>${fmt(x.value)}</b> want ${want(x)} <span class="bar"><i style="width:${pct}%"></i></span>`}</div>
       <div class="wm">${esc(R[x.id]?.meaning || "")}</div>
       ${p ? `<div class="wp">${esc(p)}</div>` : ""}
@@ -94,7 +94,7 @@ export function initRules(hook) {
     const R = by(), rep = last.report, grp = (s) => rep.filter((x) => s.includes(x.status));
     const inPlay = grp(["followed", "avoided"]), base = grp(["base"]), free = grp(["free"]);
     const met = rep.filter((x) => (x.status === "followed" || x.status === "base") && x.sat >= 0.95).length, n = rep.filter((x) => x.status === "followed" || x.status === "base").length;
-    whySum.textContent = last.seed != null ? `seed ${last.seed} · ${met} of ${n} met` : "classic v1";
+    whySum.textContent = last.seed != null ? `seed ${last.seed} · ${met} of ${n} met${last.unsatisfied?.length ? ` · ${last.unsatisfied.length} kept rule(s) could not be satisfied` : ""}` : "classic v1";
     const chosen = free.filter((x) => x.state === "ok" && x.sat >= 0.95);
     whyBody.innerHTML = `${inPlay.length ? `<h3>Chosen rules</h3><ul class="wl">${inPlay.map((x) => row(x, R)).join("")}</ul>` : ""}
       ${base.length ? `<details><summary>Base rules (${base.filter((x) => x.sat >= 0.95).length}/${base.length} met)</summary><ul class="wl">${base.map((x) => row(x, R)).join("")}</ul></details>` : ""}

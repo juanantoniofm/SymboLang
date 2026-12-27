@@ -124,14 +124,14 @@
     {
       "id": "six-fold-harmony", "name": "Hexagon and six-fold shapes agree", "family": "angle",
       "meaning": "Shapes with 6-fold or 12-fold symmetry share one angle grid (multiples of 30 degrees). Stacked on one centre, rotated by 0 or 30, they interlock instead of clashing.",
-      "formula": "sym(a) and sym(b) both multiples of 6, different shapes, same centre; want step(offset(a,b), 30) = 0",
+      "formula": "sym(a) and sym(b) both divisible by 6 (sixfold = 1; 8 is not), different shapes, same centre; want step(turn(a,b), 30) = 0",
       "weight": 1.5,
       "params": { "turn": { "oneOf": [0, 30] }, "q": { "min": 0.5, "max": 0.9, "def": 0.7 } },
-      "select": { "a": "role=hero,sym>=6", "b": "role=accent,sym>=6" },
-      "measure": "if(centerDist(a, b) <= 0.12 && sameRef(a, b) == 0, step(offset(a, b), 30), NA)", "want": { "max": 1 },
+      "select": { "a": "role=hero,sixfold=1", "b": "role=accent,sixfold=1" },
+      "measure": "if(centerDist(a, b) <= 0.12 && sameRef(a, b) == 0, step(turn(a, b), 30), NA)", "want": { "max": 1 },
       "gen": [
-        { "op": "role", "as": "hero", "kinds": ["piece"], "where": "sym>=6" },
-        { "op": "nest", "of": "hero", "n": 1, "ratio": "$q", "turn": "$turn", "kinds": ["piece"], "where": ["sym>=6", "ref!=@hero.ref"], "color": "accent2", "opacity": [0.7, 1] }
+        { "op": "role", "as": "hero", "kinds": ["piece"], "where": "sixfold=1" },
+        { "op": "nest", "of": "hero", "n": 1, "ratio": "$q", "turn": "$turn", "kinds": ["piece"], "where": ["sixfold=1", "ref!=@hero.ref"], "color": "accent2", "opacity": [0.7, 1] }
       ]
     },
     {

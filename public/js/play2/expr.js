@@ -41,16 +41,19 @@ export function names(ast, out = { ids: new Set(), calls: new Set() }) {
   return out;
 }
 // env: { get(name) -> value | undefined, call(name, args) -> value }
+// NA: "this rule does not apply" (a unique value). Computed garbage (NaN, 1/0) is a different thing and fails the rule.
+export const NA = Symbol("NA");
 export function evaluate(ast, env) {
   if (typeof ast === "string") ast = compile(ast);
   const ev = (a) => {
     if ("n" in a) return a.n;
     if (a.id) { const v = env.get(a.id); if (v === undefined) throw new Error(`expr: unknown name "${a.id}"`); return v; }
+    if (a.call === "if" && a.args.length === 3) return ev(a.args[0]) ? ev(a.args[1]) : ev(a.args[2]); // lazy: only the chosen branch runs
     if (a.call) return env.call(a.call, a.args.map(ev));
     if (a.un) { const v = ev(a.e); return a.un === "-" ? -v : v ? 0 : 1; }
     const l = ev(a.l); if (a.bin === "&&") return l ? ev(a.r) : 0; if (a.bin === "||") return l ? l : ev(a.r);
     const r = ev(a.r);
-    switch (a.bin) { case "+": return l + r; case "-": return l - r; case "*": return l * r; case "/": return r === 0 ? 0 : l / r; case "%": return r === 0 ? 0 : ((l % r) + r) % r;
+    switch (a.bin) { case "+": return l + r; case "-": return l - r; case "*": return l * r; case "/": return r === 0 ? NaN : l / r; case "%": return r === 0 ? NaN : ((l % r) + r) % r;
       case "<": return +(l < r); case ">": return +(l > r); case "<=": return +(l <= r); case ">=": return +(l >= r); case "==": return +(l === r); case "!=": return +(l !== r); }
     throw new Error("expr: bad node");
   };

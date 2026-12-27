@@ -3,7 +3,7 @@
 import { newItem, newDoc, ORDER, PATTERNS, EMB, LETTERS, A, RH, SAMPLES, uid, clamp } from "../play/model.js";
 import { shapeOf } from "./shapes.js";
 import { measure, DARK } from "./measure.js";
-import { sampleParams, checkRule, parseSelector, selMatch, envFor, defaultParams } from "./rules.js";
+import { sampleParams, checkRule, parseSelector, selMatch, envFor, defaultParams, FN } from "./rules.js";
 import { compile, evaluate } from "./expr.js";
 
 export function mulberry32(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -26,9 +26,12 @@ export function generate(lib, opts = {}) {
   // 2. avoid: each chosen, unpinned rule is deliberately dropped with probability `avoid` (explore what breaking it does)
   const avoided = [], followed = [...base];
   for (const id of chosen) { if (!pins.includes(id) && rng() < (opts.avoid ?? 0)) avoided.push(id); else followed.push(id); }
-  // 3. candidates
+  // 3. candidates. Pinned rules are hard requirements: keep drawing candidates (up to 8x) until one meets them all.
+  const hard = followed.filter((id) => pins.includes(id)), rank = (c) => [c.hardMet === hard.length ? 1 : 0, c.hardMet, c.score];
+  const better = (a, b) => { const x = rank(a), y = rank(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
   let best = null;
-  for (let c = 0; c < N; c++) {
+  for (let c = 0; c < (hard.length ? N * 8 : N); c++) {
+    if (c >= N && best.hardMet === hard.length) break;
     const crng = mulberry32(Math.floor(rng() * 4294967296));
     const params = {}; for (const id of followed) params[id] = sampleParams(byId[id], crng, opts.fixed?.[id]);
     const doc = build(followed.map((id) => byId[id]), params, crng, opts.size || { w: 960, h: 600 });
@@ -36,10 +39,12 @@ export function generate(lib, opts = {}) {
     const checks = followed.map((id) => checkRule(byId[id], M, params[id]));
     const wsum = followed.reduce((a, id) => a + (byId[id].weight ?? 1), 0) || 1;
     const score = followed.reduce((a, id, i) => a + (byId[id].weight ?? 1) * checks[i].sat, 0) / wsum;
-    if (!best || score > best.score) best = { doc, params, score, M, checks };
+    const hardMet = hard.filter((id) => checks[followed.indexOf(id)].sat >= 0.95).length, cand = { doc, params, score, M, checks, hardMet };
+    if (!best || better(cand, best)) best = cand;
   }
-  const report = lib.rules.map((r) => { const inPlay = followed.includes(r.id); const p = inPlay ? best.params[r.id] : defaultParams(r); const ch = inPlay ? best.checks[followed.indexOf(r.id)] : checkRule(r, best.M, p); return { ...ch, name: r.name, state2: ch.state, params: p, status: inPlay ? (base.includes(r.id) ? "base" : "followed") : avoided.includes(r.id) ? "avoided" : "free" }; });
-  return { doc: best.doc, seed, ruleset: opts.ruleset || null, followed, base, avoided, chosen, params: best.params, score: best.score, report, M: best.M };
+  const unsatisfied = hard.filter((id) => best.checks[followed.indexOf(id)].sat < 0.95);
+  const report = lib.rules.map((r) => { const inPlay = followed.includes(r.id); const p = inPlay ? best.params[r.id] : defaultParams(r); const ch = inPlay ? best.checks[followed.indexOf(r.id)] : checkRule(r, best.M, p); return { ...ch, name: r.name, state2: ch.state, params: p, status: inPlay ? (base.includes(r.id) ? "base" : "followed") : avoided.includes(r.id) ? "avoided" : "free", unmet: unsatisfied.includes(r.id) }; });
+  return { doc: best.doc, seed, ruleset: opts.ruleset || null, followed, base, avoided, chosen, unsatisfied, params: best.params, score: best.score, report, M: best.M };
 }
 
 // ---------------- building one candidate ----------------
@@ -52,7 +57,7 @@ function build(rules, params, rng, size) {
   let mat = false;
   const materialise = () => { if (mat) return; mat = true; if (!P.roles.hero) declare(P, "hero", {}, {}); for (const name of ["bg", "hero", ...P.order.filter((n) => n !== "bg" && n !== "hero")]) if (P.roles[name]) place(P, name); };
   for (const o of ops) {
-    if (o.op.when && !evaluate(compile(o.op.when), { get: (n) => o.p[n], call: (n, a) => ({ abs: Math.abs, min: Math.min, max: Math.max })[n](...a) })) continue;
+    if (o.op.when && !evaluate(compile(o.op.when), { get: (n) => o.p[n], call: (n, a) => FN[n](...a) })) continue;
     const ph = PHASE[o.op.op]; if (ph >= 2) materialise();
     OPS[o.op.op](P, o.op, o.p);
     if (P.items.some((i) => !Number.isFinite(i.x + i.y + i.size + i.rot))) throw new Error(`rule ${o.id}, op ${o.op.op}: produced a non-finite number ${JSON.stringify(P.items.find((i) => !Number.isFinite(i.x + i.y + i.size + i.rot)))}`);
@@ -78,7 +83,7 @@ function resolveClause(P, c, p) {
   else if (typeof v === "string" && v[0] === "@") { const [role, field] = v.slice(1).split("."); const it = P.roles[role]?.item; v = it ? (field === "sym" ? shapeOf(it.kind, it.ref, it.p, it.f).sym : field === "ang" ? shapeOf(it.kind, it.ref, it.p, it.f).ang : it[field]) : 1; }
   return { ...c, v };
 }
-const shapeFields = (kind, ref, p, f) => { const s = shapeOf(kind, ref, p, f); return { ang: s.ang, sym: s.sym, cov: s.cov, aspect: s.aspect, ugrain: s.grain, kind, ref, p, f }; };
+const shapeFields = (kind, ref, p, f) => { const s = shapeOf(kind, ref, p, f); return { ang: s.ang, sym: s.sym, sixfold: +(s.sym % 6 === 0), cov: s.cov, aspect: s.aspect, ugrain: s.grain, kind, ref, p, f }; };
 
 function pickShape(P, spec, p) {
   const kinds = spec.kinds?.length ? spec.kinds : ["piece"]; let bestV = 1e9, best = null;

@@ -52,6 +52,15 @@ Role constraints from several rules add up (all `where` clauses must hold), so r
 5. Report: all rules are measured on the result (followed, base, skipped, "met by accident").
 Same seed and same choices give the same result.
 
+### Changes after the Codex review (DSL notes)
+
+- `NA` is now a unique value (only valid in `measure`; rejected in `want`). Computed garbage (NaN, `1/0`, `x%0`) is an **error** that fails the rule (sat 0), never "does not apply". `if(c,a,b)` is lazy.
+- New layer fields: `sixfold` (1 when symmetry order is divisible by 6; 8 is not), `vis` (visible share of a masked layer). New pair function `turn(a,b)` (plain turn in degrees). `six-fold-harmony` now selects `sixfold=1` and uses `step(turn(a,b),30)`.
+- `cov`, `ink` of a masked layer are **visible** values: mask shape AND the target (photo/panel) must both have ink. Items with opacity < 0.03 are not layers.
+- `contrast(a)` for the hero composites the lower layers cell by cell (photos as mid grey) instead of using the doc backdrop or a constant.
+- `spacingCV` is the variation of minimum-spanning-tree edge lengths of the group (two far-apart pairs no longer score 0).
+- Pinned rules (keep) are hard: the generator draws up to 8x more candidates until all pins are met; if none is, `result.unsatisfied` lists them and the Why panel says "could not satisfy". Known limit: symmetry order is a thresholded bitmap overlap (88%), treat it as an estimate.
+
 ## 2. Rules (19) and rulesets (5)
 
 See `rules.json`; every rule has `meaning` and (where there is evidence) `mined`.

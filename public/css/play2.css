@@ -31,3 +31,5 @@ dialog#r-dlg::backdrop { background: rgba(0,0,0,.6); }
 .cell { font: inherit; color: var(--muted); background: var(--panel); border: 1px solid var(--line); padding: .3rem; cursor: pointer; text-align: left; border-radius: 0; }
 .cell:hover { border-color: var(--accent); } .cell .th svg { width: 100%; height: auto; display: block; } .cell span { display: block; font-size: .72rem; margin-top: .25rem; }
 @media (max-width: 900px) { .rbar { position: static; } }
+
+.wt .tag.unmet { color: #d9604f; border-color: #d9604f; }

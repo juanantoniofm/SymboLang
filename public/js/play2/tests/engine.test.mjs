@@ -99,3 +99,53 @@ test("generator: followed rules are met, and beat the v1 Surprise on the base ru
   assert.ok(v2 / N > v1 / N + 0.1, "v2 must beat v1 on the shared base rules");
   assert.ok(followed / nf > 0.6, "most chosen rules are actually satisfied");
 });
+
+// ---- fixes after the Codex review ----
+import { NA } from "../expr.js";
+const evn = (s, env = {}) => evaluate(parse(s), { get: (n) => (n === "NA" ? NA : env[n]), call: (n, a) => ({ max: Math.max, sqrt: Math.sqrt })[n](...a) });
+const mk = (over) => ({ id: "t", name: "t", meaning: "t", measure: "1", want: { min: 1 }, ...over });
+test("fix 3: NA and NaN are different; 1/0 fails; want.min NA is rejected; if() is lazy; sqrt works in when", () => {
+  assert.equal(evn("NA"), NA); assert.ok(Number.isNaN(evn("1 / 0"))); assert.ok(Number.isNaN(evn("1 % 0")));
+  assert.equal(evn("if(1, 5, 1 / 0)"), 5, "the untaken branch is not evaluated"); assert.equal(evn("sqrt(16)"), 4);
+  assert.ok(validateRule(mk({ want: { min: "NA" } })).some((e) => /NA is only allowed in measure/.test(e)));
+  const empty = measure(doc([I("piece", "seal", { x: 480, y: 300, size: 200 })]));
+  const div = checkRule(mk({ measure: "1 / 0", want: { max: 0 } }), empty); assert.equal(div.sat, 0, "1/0 must not pass max: 0"); assert.equal(div.state, "error");
+  const na = checkRule(mk({ select: { a: "role=hero" }, measure: "NA", want: { min: 1 } }), empty); assert.equal(na.state, "na");
+  const g = generate(lib, { ruleset: "poster", seed: 4, k: 6 }); assert.ok(g.doc.items.length > 0); // when-guards using FN do not throw
+});
+test("fix 5: eightfold shapes are not six-fold", () => {
+  assert.equal(shapeOf("piece", "petals", 0.5, 0.5).sym, 8); assert.equal(shapeOf("letter", "H").sym, 8);
+  const d = doc([I("piece", "petals", { x: 480, y: 300, size: 300, rot: 0 }), I("letter", "H", { x: 480, y: 300, size: 300, rot: 0, color: "accent2" })]);
+  const r = checkRule(byId["six-fold-harmony"], measure(d)); assert.equal(r.state, "na", "8-fold shapes must not be selected");
+  const six = doc([I("piece", "notch", { x: 480, y: 300, size: 300 }), I("piece", "fold", { x: 480, y: 300, size: 200, rot: 30, color: "accent2" })]);
+  const ok = checkRule(byId["six-fold-harmony"], measure(six)); assert.equal(ok.state, "ok"); assert.equal(ok.sat, 1);
+  const bad = doc([six.items[0], { ...six.items[1], rot: 20 }]); assert.ok(checkRule(byId["six-fold-harmony"], measure(bad)).sat < 1);
+});
+test("fix 6: coverage is what is visible (mask AND target)", () => {
+  const g = I("letter", "D", { x: 480, y: 300, size: 500, p: 1 });
+  const inside = I("photo", "s1", { x: 480, y: 300, size: 600, ar: 0.625, maskBy: g.id }), outside = I("photo", "s1", { x: 100, y: 60, size: 60, ar: 0.5, maskBy: g.id });
+  const a = measure(doc([g, inside])).layers[0], b = measure(doc([g, outside])).layers[0];
+  assert.ok(a.cov > 0.9 && a.vis > 0.9); assert.ok(b.vis < 0.05 && b.cov < 0.05, `photo outside the mask shows nothing: cov ${b.cov}`);
+  assert.equal(checkRule(byId["glyph-mask-photo"], measure(doc([g, outside]))).sat < 1, true);
+});
+test("fix 2: contrast ignores invisible items and uses the real stack", () => {
+  const panel = I("panel", "", { x: 480, y: 300, size: 960, ar: 0.625, color: "ink" }), hero = I("piece", "kaleido", { x: 480, y: 300, size: 300, color: "ink" });
+  const same = measure(doc([panel, hero])).layers.find((l) => l.role === "hero"); assert.ok(same.contrast < 1.3, `ink on identical ink panel: ${same.contrast}`);
+  const onDark = measure(doc([hero])).layers[0]; assert.ok(onDark.contrast > 5);
+  const ghost = I("photo", "s1", { x: 480, y: 300, size: 600, ar: 0.625, opacity: 0 }); assert.equal(measure(doc([ghost, hero])).layers.length, 1, "opacity-0 item is not a layer");
+  const photo = I("piece", "kaleido", { x: 480, y: 300, size: 300, color: "ink", opacity: 1 }), pic = I("photo", "s1", { x: 480, y: 300, size: 960, ar: 0.625 });
+  const r = checkRule(byId["value-contrast"], measure(doc([pic, photo]))); assert.ok(r.value !== 4.5 && r.value > 1, `uses the photo stand-in grey, not a constant: ${r.value}`);
+});
+test("fix 4: spacing CV rejects two far-apart pairs", () => {
+  const row = (xs) => xs.map((x) => I("piece", "seal", { x, y: 300, size: 30 }));
+  assert.ok(measure(doc(row([120, 140, 500, 520]))).layers[0].spacingCV > 0.5);
+  assert.ok(measure(doc(row([120, 220, 320, 420]))).layers[0].spacingCV < 0.01);
+});
+test("fix 1: pinned rules are hard requirements, or reported as unsatisfied", () => {
+  let met = 0, n = 0;
+  for (let s = 1; s <= 12; s++) {
+    const r = generate(lib, { ruleset: "poster", seed: s, k: 2, pins: ["related-turn", "rotation-alphabet"] }), rep = Object.fromEntries(r.report.map((x) => [x.id, x]));
+    for (const id of ["related-turn", "rotation-alphabet"]) { n++; if (rep[id].sat >= 0.95) met++; else assert.ok(r.unsatisfied.includes(id) && rep[id].unmet, "an unmet pin is reported, never silent"); }
+  }
+  console.log(`  pinned related-turn + rotation-alphabet: met ${met}/${n}`); assert.ok(met / n >= 0.9, "pins are met in nearly every seed");
+});

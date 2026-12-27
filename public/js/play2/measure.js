@@ -38,19 +38,36 @@ export function measure(doc, pal = DARK) {
   const layers = [];
   const push = (it, z, virt) => {
     const { sh, s, masked } = shapeFor(it, doc), k = sh.size, bb = rotBox(s.bb, k, sh.rot, sh.mx, sh.my);
-    const col = pal[it.color] || it.color, L0 = lumOf(col), eff = lumOf(mix(back, col.startsWith("#") ? col : pal.ink, Math.min(1, it.opacity)));
+    const col = it.kind === "photo" ? "#808080" : pal[it.color] || it.color, L0 = lumOf(col), eff = lumOf(mix(back, col.startsWith("#") ? col : pal.ink, Math.min(1, it.opacity)));
     const worldInk = s.ink * k * k, cx = sh.x, cy = sh.y;
-    const l = { id: it.id, z, kind: it.kind, ref: it.ref, shape: sh.kind, shapeRef: sh.ref, masked: +masked, photo: +(it.kind === "photo"), virtual: +!!virt,
+    const l = { id: it.id, z, kind: it.kind, ref: it.ref, shape: sh.kind, shapeRef: sh.ref, masked: +masked, vis: 1, sixfold: +(s.sym % 6 === 0), photo: +(it.kind === "photo"), virtual: +!!virt,
       x: cx, y: cy, size: k, rot: ((sh.rot % 360) + 360) % 360, mx: +sh.mx, my: +sh.my, op: it.opacity, blend: it.blend, color: it.color,
       ang: s.ang, sym: s.sym, cov: s.cov, grain: s.grain * k / S, aspect: s.aspect, ink: worldInk / (W * H), span: Math.max((bb[2] - bb[0]) / W, (bb[3] - bb[1]) / H),
-      box: [cx + bb[0], cy + bb[1], cx + bb[2], cy + bb[3]], lum: L0, hue: hueOf(col.startsWith("#") ? col : pal.ink), contrast: it.kind === "photo" || masked ? 4.5 : contrastOf(eff, backL),
+      box: [cx + bb[0], cy + bb[1], cx + bb[2], cy + bb[3]], lum: L0, hue: hueOf(col.startsWith("#") ? col : pal.ink), contrast: contrastOf(eff, backL),
       lat: nearestLattice(doc, cx, cy).d / A, q15: Math.abs(((sh.rot % 15) + 15) % 15 > 7.5 ? 15 - (((sh.rot % 15) + 15) % 15) : ((sh.rot % 15) + 15) % 15), _s: s, _sh: sh, _it: it };
     return l;
   };
-  doc.items.forEach((it, z) => { if (it.hidden || srcIds.has(it.id)) return; layers.push(push(it, z + 1, false)); });
+  doc.items.forEach((it, z) => { if (it.hidden || it.opacity < 0.03 || srcIds.has(it.id)) return; // invisible items are not layers
+    layers.push(push(it, z + 1, false)); });
   if (doc.bg.t === "pattern") { // the background pattern counts as a layer
     const k = Math.max(W / 400, H / 260) * 1.02 * 400;
     layers.unshift(push({ id: "_bg", kind: "pattern", ref: doc.bg.pat, p: doc.bg.p, f: doc.bg.f, size: k, rot: 0, mx: false, my: false, x: W / 2, y: H / 2, color: doc.bg.c, opacity: doc.bg.op, blend: "normal", ar: 1, text: "", maskBy: "" }, 0, true));
+  }
+  // world raster of what each layer actually shows. A masked layer shows only where its mask shape AND its own
+  // target (the photo, panel...) both have ink: that intersection is its visible coverage.
+  const cover = new Map(), cellInk = (sh, s, i, j) => {
+    const r = -sh.rot * Math.PI / 180, dx = (i + 0.5) * cw - sh.x, dy = (j + 0.5) * ch - sh.y; let u = (dx * Math.cos(r) - dy * Math.sin(r)) / sh.size, v = (dx * Math.sin(r) + dy * Math.cos(r)) / sh.size; if (sh.mx) u = -u; if (sh.my) v = -v;
+    return s.rect ? (Math.abs(u) <= 0.5 && Math.abs(v) <= (sh.ar || 1) / 2 ? 1 : 0) : s.text ? 1 : sampleBits(s, u, v);
+  };
+  for (const l of layers) {
+    if (l.kind === "text") continue; const m = new Uint8Array(GW * GH), s = l._s, sh = l._sh;
+    for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) m[j * GW + i] = cellInk(sh, s, i, j);
+    if (l.masked) {
+      const own = shapeFor({ ...l._it, maskBy: "" }, doc); let n = 0, kept = 0;
+      for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) { const k = j * GW + i; if (!m[k]) continue; n++; if (cellInk(own.sh, own.s, i, j)) kept++; else m[k] = 0; }
+      l.vis = n ? kept / n : 0; l.cov *= l.vis; l.ink *= l.vis;
+    }
+    cover.set(l, m);
   }
   // roles
   const fg = [];
@@ -60,21 +77,16 @@ export function measure(doc, pal = DARK) {
     else { l.role = "accent"; fg.push(l); }
   }
   fg.sort((a, b) => b.ink - a.ink); if (fg[0]) fg[0].role = "hero";
-  // groups of look-alikes (an array): same shape, same size within 3%
+  // groups of look-alikes (an array): same shape, same size within 3%. spacingCV is the variation of the minimum-spanning-tree
+  // edge lengths, so two far-apart clusters (short, long, short) are not "even".
   for (const l of layers) {
     const g = layers.filter((o) => o.kind === l.kind && o.shape === l.shape && o.shapeRef === l.shapeRef && o.role !== "bg" && Math.abs(o.size - l.size) <= 0.03 * l.size);
     l.groupSize = g.length;
-    if (g.length >= 3) { const d = g.map((o) => Math.min(...g.filter((q) => q !== o).map((q) => Math.hypot(q.x - o.x, q.y - o.y)))); const m = d.reduce((a, b) => a + b, 0) / d.length; l.spacingCV = m > 0 ? Math.sqrt(d.reduce((a, b) => a + (b - m) ** 2, 0) / d.length) / m : 1; l.spacing = m; } else { l.spacingCV = 9; l.spacing = 0; }
-  }
-  // world raster: which cells does each non-text layer inks?
-  const cover = new Map();
-  for (const l of layers) {
-    if (l.role === "text") continue; const m = new Uint8Array(GW * GH), s = l._s, sh = l._sh, r = -sh.rot * Math.PI / 180, c = Math.cos(r), sn = Math.sin(r);
-    for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
-      const dx = (i + 0.5) * cw - sh.x, dy = (j + 0.5) * ch - sh.y; let u = (dx * c - dy * sn) / sh.size, v = (dx * sn + dy * c) / sh.size; if (sh.mx) u = -u; if (sh.my) v = -v;
-      m[j * GW + i] = s.rect ? (Math.abs(u) <= 0.5 && Math.abs(v) <= (sh.ar || 1) / 2 ? 1 : 0) : sampleBits(s, u, v);
-    }
-    cover.set(l, m);
+    if (g.length >= 3) {
+      const inT = [g[0]], edges = [], rest = g.slice(1);
+      while (rest.length) { let bi = 0, bd = 1e18; rest.forEach((q, qi) => inT.forEach((p) => { const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bd) { bd = d; bi = qi; } })); edges.push(bd); inT.push(rest.splice(bi, 1)[0]); }
+      const m = edges.reduce((a, b) => a + b, 0) / edges.length; l.spacingCV = m > 0 ? Math.sqrt(edges.reduce((a, b) => a + (b - m) ** 2, 0) / edges.length) / m : 1; l.spacing = m;
+    } else { l.spacingCV = 9; l.spacing = 0; }
   }
   const fgL = layers.filter((l) => l.role === "hero" || l.role === "accent"), tot = GW * GH, cnt = new Uint8Array(tot);
   let cx = 0, cy = 0, n1 = 0, n2 = 0; const macro = new Float32Array(9);
@@ -84,7 +96,14 @@ export function measure(doc, pal = DARK) {
   for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) { if (!cnt[j * GW + i]) continue; if (cnt[j * GW + (GW - 1 - i)]) mx++; if (cnt[(GH - 1 - j) * GW + i]) my++; if (cnt[(GH - 1 - j) * GW + (GW - 1 - i)]) t180++; }
   const mcell = tot / 9; let occ = 0; macro.forEach((v) => { if (v / mcell >= 0.04) occ++; });
   const bgL = layers.filter((l) => l.role === "bg"), bgInk = (() => { const u = new Uint8Array(tot); for (const l of bgL) { const m = cover.get(l); for (let k = 0; k < tot; k++) u[k] |= m[k]; } let a = 0; for (let k = 0; k < tot; k++) a += u[k]; return a / tot; })();
-  const hero = layers.find((l) => l.role === "hero"), second = fgL.filter((l) => l !== hero).sort((a, b) => b.ink - a.ink)[0];
+  const hero = layers.find((l) => l.role === "hero");
+  if (hero) { // contrast against what is really under the hero: lower layers composited cell by cell (blend modes ignored)
+    const hm = cover.get(hero), under = layers.filter((l) => l.z < hero.z && l.role !== "text"), hcol = hero.photo || hero.masked ? "#808080" : pal[hero.color] || hero.color; let acc = 0, n = 0;
+    for (let k = 0; k < tot; k++) { if (!hm[k]) continue; let c = hex(back); for (const u of under) if (cover.get(u)[k]) { const uc = hex(u.photo ? "#808080" : pal[u.color] || u.color); c = c.map((v, i) => v + (uc[i] - v) * Math.min(1, u._it.opacity)); }
+      const bl = lumOf("#" + c.map((v) => Math.round(v * 255).toString(16).padStart(2, "0")).join("")), hc = hex(hcol), e = c.map((v, i) => v + (hc[i] - v) * Math.min(1, hero.op)), el = lumOf("#" + e.map((v) => Math.round(v * 255).toString(16).padStart(2, "0")).join("")); acc += contrastOf(el, bl); n++; }
+    if (n) hero.contrast = acc / n;
+  }
+  const second = fgL.filter((l) => l !== hero).sort((a, b) => b.ink - a.ink)[0];
   const sil = new Set(fgL.map((l) => l.shape + ":" + l.shapeRef)), cols = new Set(fgL.map((l) => l.color)), inkSum = fgL.reduce((a, l) => a + l.ink * l.op, 0) || 1;
   const d = {
     inkShare: n1 / tot, overlapShare: n1 ? n2 / n1 : 0, bgInk, occupancy: occ / 9, fgCount: fgL.length, layerCount: layers.length,
