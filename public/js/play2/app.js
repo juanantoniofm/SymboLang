@@ -365,7 +365,7 @@ function buildInspector() {
       <div class="fld"><label for="s-mask">Masked by</label><select id="s-mask" data-k="maskBy"></select></div></div>
       <div class="fld" data-when="maskMode"><label for="s-mm">Mask mode</label><select id="s-mm" data-k="maskMode"><option value="clip">Clip (shape only)</option><option value="luma">Luminosity (shape and its tone)</option></select></div>
       <div class="btns"><button type="button" data-act="front">To front</button><button type="button" data-act="fwd">Forward</button><button type="button" data-act="back">Backward</button><button type="button" data-act="bottom">To back</button></div>
-      <div class="btns"><button type="button" data-act="lock" aria-pressed="false">Lock</button><button type="button" data-act="hide" aria-pressed="false">Hide</button><button type="button" data-act="dup">Duplicate</button><button type="button" data-act="del" class="danger">Delete</button></div></div>`;
+      <div class="btns"><button type="button" data-act="lock" aria-pressed="false">Lock</button><button type="button" data-act="hide" aria-pressed="false">Hide</button><button type="button" data-act="swap">Swap</button><button type="button" data-act="dup">Duplicate</button><button type="button" data-act="del" class="danger">Delete</button></div></div>`;
   } else html += `<div class="panel"><h2>Selected</h2><p class="hint">Nothing selected. Click an item, or add one from the shelf.</p></div>`;
   html += `<div class="panel" id="pn-cv"><h2>Canvas</h2>
     <div class="fld"><label for="s-size">Size</label><select id="s-size" data-bg="size">${Object.entries(SIZES).map(([k, v]) => `<option value="${k}">${v[2]}</option>`).join("")}<option value="custom">Custom</option></select></div>
@@ -446,6 +446,7 @@ insp.addEventListener("click", (e) => {
   else if (a === "reset") { const d = newItem(it.kind, it.ref, { x: it.x, y: it.y }); Object.assign(it, { size: d.size, rot: 0, mx: false, my: false, p: d.p, f: d.f, opacity: d.opacity, blend: "normal", color: d.color, ar: d.ar }); renderCanvas(); renderLayers(); buildInspector(); commit(); }
   else if (a === "lock") { it.locked = !it.locked; renderCanvas(); renderLayers(); syncInspector(); commit(); }
   else if (a === "hide") { it.hidden = !it.hidden; renderCanvas(); renderLayers(); syncInspector(); commit(); }
+  else if (a === "swap") startSwap(it.id);
   else if (a === "dup") duplicate(); else if (a === "del") removeItem(it.id); else reorder(a);
 });
 function applyBg(el, final) {
@@ -466,11 +467,26 @@ $("#sh-emb").innerHTML = EMB.map((c) => shelfBtn("emb", c, "emblem " + EMB_NAMES
 $("#sh-letters").innerHTML = LETTERS.map((c) => shelfBtn("letter", c, "letter " + c + " " + LETTER_NAMES[c], `<span class="sym">${c}</span>`)).join("");
 $$(".cnt").forEach((e) => { e.textContent = "(" + $("#" + e.dataset.n).children.length + ")"; });
 $("#sh-photos").innerHTML = Object.entries(SAMPLES).map(([k, s]) => `<button type="button" class="sh photo" draggable="true" data-kind="photo" data-ref="${k}" aria-label="Add sample photo ${s.name}" title="${s.name}"><img src="${s.src}" alt="" loading="lazy"></button>`).join("");
+// ---------- swap: the next shelf pick replaces this layer's symbol, keeping its place and style ----------
+function startSwap(id) {
+  S.swap = S.swap === id ? null : id;
+  if (S.swap) { S.sel = id; renderOverlay(); buildInspector(); tab("add"); if (narrow()) openShelf(); say("Pick a symbol on the shelf to swap it in. Esc cancels."); }
+  else say("Swap cancelled.");
+  document.body.classList.toggle("swapping", !!S.swap); renderLayers();
+}
+function endSwap() { S.swap = null; document.body.classList.remove("swapping"); }
+function swapSymbol(kind, ref) {
+  const it = byId(S.swap); endSwap(); if (!it) { renderLayers(); return; }
+  const d = newItem(kind, ref);
+  Object.assign(it, { kind, ref, text: d.text, ar: kind === "photo" ? (SAMPLES[ref] ? SAMPLES[ref].ar : 0.625) : d.ar });
+  S.sel = it.id; renderAll(); commit(); say("Swapped. Undo goes back.");
+}
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && S.swap) { e.preventDefault(); startSwap(S.swap); } }, true);
 function addShelf(kind, ref, at) {
   if (kind === "photo") { const s = SAMPLES[ref]; return addItem("photo", ref, { size: Math.min(420, Math.round(S.doc.w * 0.6)), ar: s ? s.ar : 0.625 }, at); }
   return addItem(kind, ref, {}, at);
 }
-$("#p-add").addEventListener("click", (e) => { const b = e.target.closest(".sh"); if (b) { addShelf(b.dataset.kind, b.dataset.ref); if (narrow()) closeShelf(); } });
+$("#p-add").addEventListener("click", (e) => { const b = e.target.closest(".sh"); if (b) { if (S.swap) swapSymbol(b.dataset.kind, b.dataset.ref); else addShelf(b.dataset.kind, b.dataset.ref); if (narrow()) closeShelf(); } });
 $("#p-add").addEventListener("dragstart", (e) => { const b = e.target.closest(".sh"); if (!b) return; e.dataTransfer.setData("application/x-symbolang", JSON.stringify({ kind: b.dataset.kind, ref: b.dataset.ref })); e.dataTransfer.effectAllowed = "copy"; });
 $("#f-text").addEventListener("submit", (e) => { e.preventDefault(); const v = $("#in-text").value.trim() || "Text"; addItem("text", v, { text: v }); $("#in-text").value = ""; if (narrow()) closeShelf(); });
 $("#add-panel").addEventListener("click", () => { addItem("panel", "", {}); if (narrow()) closeShelf(); });
