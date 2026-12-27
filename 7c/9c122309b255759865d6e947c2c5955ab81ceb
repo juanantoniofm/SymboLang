@@ -1,0 +1,23 @@
+public/css/playground.css
+  s_0840a391e9bbcb::t_e954cd654c299b 117-119
+public/js/play2/app.js
+  s_0840a391e9bbcb::t_cfe381b84b5ceb 368,449,470-484,489
+public/js/playground.js
+  s_0840a391e9bbcb::t_9d542e3ab3cca3 362,443,464-478,483
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7c9c122309b255759865d6e947c2c5955ab81ceb",
+  "prompts": {},
+  "sessions": {
+    "s_0840a391e9bbcb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "60924be5-3dcf-4fc6-9dc7-2a924ff16538",
+        "model": "unknown"
+      },
+      "human_author": "juanantoniofm <juanantoniofm.11@gmail.com>"
+    }
+  }
+}
