@@ -153,3 +153,9 @@ dialog#r-dlg::backdrop { background: rgba(0,0,0,.6); }
 @media (max-width: 900px) { .rbar { position: static; } #b-save-img { order: -1; } }
 
 .wt .tag.unmet { color: #d9604f; border-color: #d9604f; }
+
+/* busy bar: transform animations keep running while the generator holds the main thread */
+body.busy::before { content: ""; position: fixed; left: 0; top: 0; height: 4px; width: 35%; background: var(--accent); z-index: 1000; animation: busy 1s ease-in-out infinite alternate; will-change: transform; }
+body.busy, body.busy .tb { cursor: progress; }
+@keyframes busy { from { transform: translateX(0); } to { transform: translateX(186%); } }
+@media (prefers-reduced-motion: reduce) { body.busy::before { width: 100%; animation: none; } }

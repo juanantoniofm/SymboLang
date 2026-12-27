@@ -58,7 +58,21 @@ export function initRules(hook) {
     return Object.assign(o, over);
   }
   const newSeed = () => Math.floor(Math.random() * 1e9);
+  // generating blocks the page for a second or two: show it first, then work
+  let working = false;
+  const paint = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r)));
   async function surprise() {
+    if (working) return;
+    const btns = [$("#b-surprise"), $("#r-go")].filter(Boolean), labels = btns.map((b) => b.textContent);
+    working = true; document.body.classList.add("busy"); document.body.setAttribute("aria-busy", "true");
+    btns.forEach((b) => { b.disabled = true; b.textContent = "Working…"; });
+    try { await paint(); await run(); }
+    finally {
+      working = false; document.body.classList.remove("busy"); document.body.removeAttribute("aria-busy");
+      btns.forEach((b, i) => { b.disabled = false; b.textContent = labels[i]; });
+    }
+  }
+  async function run() {
     await ready;
     if (prefs.ruleset === "_classic") { const doc = hook.classic(); hook.replaceDoc(doc, "Classic Surprise. Measured, not rule-driven."); last = { doc, ruleset: "_classic", seed: null, followed: [], base: [], avoided: [], report: reportFor(doc, []) }; renderWhy(); return; }
     const t0 = performance.now();
@@ -128,13 +142,15 @@ export function initRules(hook) {
     await ready; const n = 12, res = palette(), base = newSeed(); grid.innerHTML = ""; $("#r-dlg-t").textContent = "Contact sheet: " + (cur()?.name || "Classic"); $("#r-dlg-s").textContent = "click one to load it"; dlg.showModal();
     const items = [];
     for (let i = 0; i < n; i++) {
-      await new Promise((r) => setTimeout(r));
+      $("#r-dlg-s").textContent = `making ${i + 1} of ${n}…`;
+      await paint();
       const seed = base + i, r = prefs.ruleset === "_classic" ? { doc: hook.classic(), seed: null, followed: [], base: [], avoided: [], report: reportFor(hook.classic(), []), score: 0 } : generate(lib, opts(seed, { candidates: 12 }));
       const cell = document.createElement("button"); cell.type = "button"; cell.className = "cell";
       cell.innerHTML = `<div class="th">${docSvg(r.doc, { res, fontUrl: "", photoHref: (ref) => SAMPLES[ref]?.src || "" })}</div><span>${r.seed ?? "classic"} · ${r.followed.filter((id) => !r.base.includes(id)).map((id) => by()[id].name).join(", ") || "base only"}</span>`;
       cell.addEventListener("click", () => { last = r; if (r.seed != null) seedIn.value = String(r.seed); hook.replaceDoc(r.doc, "Loaded from the sheet."); renderWhy(); dlg.close(); });
       grid.append(cell); items.push(r);
     }
+    $("#r-dlg-s").textContent = "click one to load it";
   });
   $("#r-dlg-x").addEventListener("click", () => dlg.close());
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
