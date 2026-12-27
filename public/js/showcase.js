@@ -5,15 +5,7 @@
 //   flowing unit: starts when the unit top reaches 80 percent of the viewport height,
 //   done when the unit centre reaches 50 percent.
 // Geometry comes from symbolang-geo.js (read-only). Needs http(s), not file://.
-let geo;
-try {
-  geo = await import('./symbolang-geo.js');
-} catch (e) {
-  const txt = await fetch(new URL('./symbolang-geo.mjs', import.meta.url)).then((r) => r.text());
-  const u = URL.createObjectURL(new Blob([txt], { type: 'text/javascript' }));
-  geo = await import(u);
-  URL.revokeObjectURL(u);
-}
+const geo = await import('./symbolang-geo.js');
 const { pieces, toD } = geo;
 
 const C = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));

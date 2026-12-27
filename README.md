@@ -10,23 +10,22 @@ A parametric, two-axis variable TTF that encodes a 13-symbol visual language for
   - `wght` — UI label **Phase** — state intensity (dormant → saturated).
   - `MORF` — UI label **Form** — structural mode (diffuse → unified).
 - **9 masters** on a 3×3 grid, **5 named instances** along Phase (Min / Low / Mid / High / Max) at Form=500.
-- **One file**, ~5 KB.
+- **One file**, about 100 KB, 41 glyphs.
 
 ![Sample Minimumns](public/imgs/sample_min.png)
 ![Sample Maximums](public/imgs/sample_max.png)
 
 ## Build
 
-Requires Python 3 + `fonttools`.
+Everything runs in Docker (no host Python or Node).
 
 ```bash
-pip install fonttools
-python build_symbolang.py                 # -> ./SymbolLang.ttf
-python build_symbolang.py -o dist/Font.ttf
-python build_symbolang.py --keep-masters  # keep the 9 intermediate TTFs
+make fondue   # rebuild public/fonts/SymbolLang.ttf from foundry/build_symbolang.py
+make dist     # production site into dist/ (minified, content-hashed)
+make up       # dev site from public/ on http://localhost:8087
 ```
 
-Intermediate masters land in a temp directory by default and are cleaned up after build. Script is standalone — no relative imports, no hardcoded paths.
+The 9 intermediate masters land in `foundry/masters/` (git-ignored).
 
 ## Use
 
@@ -44,7 +43,7 @@ Any host that supports variable fonts (modern browsers, Figma, Illustrator, InDe
 }
 ```
 
-Write `HCH` and style it — you get a node-flow-node mark. See `GUIDE.md` for composition patterns and identity-design ideas.
+Write `HCH` and style it — you get a node-flow-node mark. See `foundry/GUIDE.md` for composition patterns and identity-design ideas.
 
 You can mix and match glyphs to create new ones.
 
@@ -54,10 +53,12 @@ You can mix and match glyphs to create new ones.
 
 | File | Purpose |
 |------|---------|
-| `fonts/SymbolLang.ttf` | The font. |
-| `build_symbolang.py` | Foundry script. Reproduces the font from scratch. |
-| `SPEC.md` | Technical spec, current state, known edge cases. |
-| `GUIDE.md` | Designer-facing guide: axes, composition patterns, showcase ideas. |
+| `public/fonts/SymbolLang.ttf` | The current font. `SymbolLang_v0.6.ttf` is the 0.6 snapshot; older versions stay beside it. |
+| `foundry/build_symbolang.py` | Foundry script. Reproduces the font from scratch. |
+| `foundry/SPEC.md` | Technical spec, current state, known edge cases. |
+| `foundry/GUIDE.md` | Designer-facing guide. |
+| `public/js/symbolang-geo.js` | Piece geometry, single source (ES module). `foundry/loved_geo.py` is its Python port. |
+| `scripts/dist.mjs` | Production build (esbuild), run by `make dist`. |
 | `README.md` | This file. |
 
 ## Status
@@ -67,3 +68,34 @@ Release 0.6. Licence to be decided. Font and foundry script are stable and teste
 ## License
 
 TBD.
+
+## Production build and deploy
+
+`make dist` writes `dist/` (git-ignored): every JS and CSS file minified and renamed with a content hash (`site.3f2a1c.js`), HTML rewritten to match, fonts and images copied unchanged. `public/` stays the readable source for development. Because a changed file gets a new name, browsers never serve a stale copy after a deploy.
+
+The server still serves `./public`. To switch it to the production build, on alpaca01 after `git pull`:
+
+```bash
+make dist
+# docker-compose.yml on the server: change the volume
+#   - ./public:/usr/share/nginx/html:ro   ->   - ./dist:/usr/share/nginx/html:ro
+docker compose up -d
+```
+
+Recommended nginx headers:
+
+```nginx
+location ~* \.[A-Z0-9]{8}\.(js|css)$ { add_header Cache-Control "public, max-age=31536000, immutable"; }
+location / { add_header Cache-Control "no-cache"; }          # html: always revalidate
+location /fonts/ { add_header Cache-Control "no-cache"; }    # same file name across releases
+```
+
+After the switch, run `make dist` on every deploy, or the server serves the old `dist/`.
+
+## Releasing
+
+1. Bump the version: `VERSION_STR` in `foundry/build_symbolang.py` (name IDs 3 and 5, head.fontRevision), the labels in `public/*.html` and the title of this README.
+2. `make fondue`, then copy `public/fonts/SymbolLang.ttf` to `public/fonts/SymbolLang_vX.Y.ttf`. Keep older versioned files; add the link to `public/downloads.html`.
+3. `make dist` and check the site from `dist/`.
+4. `git status`: only intended files. Commit and push.
+5. On alpaca01: `git pull`, then `make dist` and `docker compose up -d` if the server serves `./dist` (see above).
