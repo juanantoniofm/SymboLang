@@ -1,5 +1,5 @@
 """
-Loved pieces — Python port of public/js/symbolang-geo.mjs (round 5 contract).
+Loved pieces — Python port of public/js/symbolang-geo.js (round 5 contract).
 
 Pure geometry, no fontTools. Every piece is fn(p, f) with p (Phase) and f (Form)
 in 0..1 and returns a list of contours. A contour is a list of (x, y, on) where

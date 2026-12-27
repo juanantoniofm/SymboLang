@@ -13,3 +13,6 @@ foundry/masters/
 # AI
 .claude/settings.local.json
 .claude/skills.local.json
+# Production build output
+dist/
+__pycache__/

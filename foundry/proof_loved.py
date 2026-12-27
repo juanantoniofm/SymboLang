@@ -6,7 +6,7 @@ The compiled TTF is embedded (base64), so the browser's own rasteriser draws the
 font. Two sections:
   1. corners: every piece at Phase/Form 100/500/900 (3x3).
   2. font vs geo: every piece at Phase/Form in {0, .25, .5, .75, 1}^2, three
-     panels: the font, the contract geometry (public/js/symbolang-geo.mjs, drawn
+     panels: the font, the contract geometry (public/js/symbolang-geo.js, drawn
      as SVG nonzero), and both overlaid (red = geo, blue = font, dark = both,
      pure red or blue = they disagree).
 
@@ -50,7 +50,7 @@ p.n{margin:0 0 6px;color:#666;max-width:70ch}
 <h2>1. Corners: Phase (rows) x Form (columns) at 100 / 500 / 900</h2>
 <div class="blocks" id="corners"></div>
 <h2>2. Font vs contract geometry at 0, .25, .5, .75, 1 (rows = Phase, columns = Form)</h2>
-<p class="n">Left: the font. Middle: symbolang-geo.mjs. Right: overlay, red = geo, blue = font, dark = both.</p>
+<p class="n">Left: the font. Middle: symbolang-geo.js. Right: overlay, red = geo, blue = font, dark = both.</p>
 <div id="cmp"></div>
 <script>
 __GEO__
@@ -85,7 +85,7 @@ def main():
     ap.add_argument("font", nargs="?", default=os.path.join(ROOT, "public/fonts/SymbolLang.ttf"))
     ap.add_argument("-o", "--out", default=os.path.join(ROOT, "archive/proof/loved.html"))
     a = ap.parse_args()
-    geo = open(os.path.join(ROOT, "public/js/symbolang-geo.mjs")).read()
+    geo = open(os.path.join(ROOT, "public/js/symbolang-geo.js")).read()
     geo = re.sub(r"^export \{[^}]*\};?\s*$", "", geo, flags=re.M)
     geo = re.sub(r"^export const ", "const ", geo, flags=re.M)
     b64 = base64.b64encode(open(a.font, "rb").read()).decode()

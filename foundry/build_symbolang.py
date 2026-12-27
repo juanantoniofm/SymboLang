@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SymbolLang v5 — 2-axis parametric symbol language, 24 glyphs.
+SymbolLang 0.6 — 2-axis parametric symbol language, 24 glyphs.
 
 Builds a variable TTF with 9 masters on a 3x3 grid over:
   wght (tag `wght`, axis label "Phase")  100..900 default 500
@@ -69,7 +69,9 @@ from fontTools.ttLib import TTFont
 from fontTools.otlLib.builder import buildStatTable
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import loved_geo as LG  # python port of symbolang-geo.mjs (loved pieces)
+import loved_geo as LG  # python port of symbolang-geo.js (loved pieces)
+
+VERSION_STR = "0.600"   # release 0.6: name IDs 3/5 and head.fontRevision
 
 UPEM, ASCENT, DESCENT = 1000, 800, -200
 CX, CY, ADVANCE = 500, 350, 1000
@@ -1076,7 +1078,7 @@ draw_emblem_fork.grid = no_wght(FORK_MORF)
 
 
 # =====================================================================
-# Loved pieces (round 5) — 14 glyphs ported from symbolang-geo.mjs
+# Loved pieces (round 5) — 14 glyphs ported from symbolang-geo.js
 # =====================================================================
 #
 # Geometry lives in foundry/loved_geo.py (pure python port of the JS contract).
@@ -1350,10 +1352,11 @@ def build_variable_font(out_path, masters_dir, keep_masters=False):
     fea_code = "\n".join(fea_lines)
     addOpenTypeFeaturesFromString(varfont, fea_code)
 
-    VERSION  = "Version 5.003"
+    VERSION  = f"Version {VERSION_STR}"
     FULLNAME = f"{FAMILY} Mid"
     PSNAME   = f"{FAMILY}-Mid"
-    UNIQUEID = f"5.003;NONE;{PSNAME}"
+    UNIQUEID = f"{VERSION_STR};NONE;{PSNAME}"
+    varfont["head"].fontRevision = float(VERSION_STR)
     for nid, val in [(3, UNIQUEID), (4, FULLNAME), (5, VERSION),
                      (16, FAMILY), (17, "Mid"), (25, FAMILY)]:
         varfont["name"].setName(val, nid, 1, 0, 0)
@@ -1369,7 +1372,7 @@ def build_variable_font(out_path, masters_dir, keep_masters=False):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Build the SymbolLang v5 variable font.")
+    ap = argparse.ArgumentParser(description="Build the SymbolLang 0.6 variable font.")
     ap.add_argument("-o", "--output", default="fonts/SymbolLang.ttf",
                     help="output .ttf path (default: ./fonts/SymbolLang.ttf)")
     ap.add_argument("--masters-dir", default=None,
@@ -1380,7 +1383,7 @@ def main():
     args = ap.parse_args()
 
     masters_dir = args.masters_dir or tempfile.mkdtemp(prefix="symbolang_masters_")
-    print(f"Building SymbolLang v5 -> {args.output}")
+    print(f"Building SymbolLang 0.6 -> {args.output}")
     print(f"Masters dir: {masters_dir} (keep={args.keep_masters or bool(args.masters_dir)})")
 
     keep = args.keep_masters or bool(args.masters_dir)

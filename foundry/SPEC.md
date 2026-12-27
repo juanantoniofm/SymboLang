@@ -105,7 +105,7 @@ fork 27 (1239 total).
 
 ## Loved pieces (14) — round 5
 
-Source of truth: `public/js/symbolang-geo.mjs` (contract). Python port: `foundry/loved_geo.py`
+Source of truth: `public/js/symbolang-geo.js` (contract). Python port: `foundry/loved_geo.py`
 (`PIECES`, fn(p, f) -> contours of `(x, y, on)`), registered in `build_symbolang.py` through
 `_loved()` with `@glyph(..., point_pen=True)`. p = (wght−100)/800, f = (MORF−100)/800.
 Geo box −100..100 (y down) → font `x = 500 + 3.3 x`, `y = 350 − 3.3 y`. Winding is fixed per
