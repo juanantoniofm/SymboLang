@@ -1,0 +1,19 @@
+docker-compose.yml
+  s_0840a391e9bbcb::t_636d9971146b52 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "83307bb9fa14aadea724df496e6a87ce1bd5adfa",
+  "prompts": {},
+  "sessions": {
+    "s_0840a391e9bbcb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "60924be5-3dcf-4fc6-9dc7-2a924ff16538",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "juanantoniofm <juanantoniofm.11@gmail.com>"
+    }
+  }
+}
