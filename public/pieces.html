@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SymboLang · Pieces</title>
+  <meta name="description" content="Try every SymboLang piece and emblem with the Phase and Form sliders, and copy them as SVG or text.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/pieces.css">
+  <script src="js/theme.js"></script>
+  <script type="module" src="js/sym-mark.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="index.html">SymboLang</a>
+  <nav aria-label="Main">
+    <a href="pieces.html" aria-current="page">Pieces</a>
+    <a href="playground.html">Playground</a>
+    <a href="showcase.html">Showcase</a>
+    <a class="dl" href="index.html#get">Get it</a>
+  </nav>
+</header>
+<main id="main">
+  <section class="pg-head">
+    <div class="wrap">
+      <p class="kicker">Pieces</p>
+      <h1>Pick a piece. Move two sliders.</h1>
+      <p class="lede">Every piece and every emblem, then six small templates that use them.</p>
+    </div>
+  </section>
+
+  <section class="pg" aria-label="Piece picker">
+    <div class="wrap pg-grid">
+      <div class="pg-side">
+        <h2 class="h3" id="h-pieces">Pieces</h2>
+        <div class="picker" id="pieces" role="radiogroup" aria-labelledby="h-pieces"></div>
+        <h2 class="h3" id="h-emb">Emblems <span class="muted">(font only)</span></h2>
+        <div class="picker emb-picker" id="emblems" role="radiogroup" aria-labelledby="h-emb"></div>
+        <h2 class="h3" id="h-pat">Patterns</h2>
+        <div class="picker pat-picker" id="patterns" role="radiogroup" aria-labelledby="h-pat"></div>
+      </div>
+      <div class="pg-main">
+        <div class="stage" id="stage"><div id="stage-art" class="stage-art"></div><div id="stage-glyph" class="stage-glyph sym" aria-hidden="true"></div></div>
+        <p class="stage-name"><strong id="name">Tether</strong> <span class="muted" id="what"></span></p>
+        <div class="sliders">
+          <div class="ctl"><label for="phase">Phase <output id="out-phase" for="phase">500</output></label><input id="phase" type="range" min="0" max="100" value="50"></div>
+          <div class="ctl"><label for="form">Form <output id="out-form" for="form">500</output></label><input id="form" type="range" min="0" max="100" value="50"></div>
+        </div>
+        <p class="muted small" id="axes"></p>
+        <div class="get">
+          <button class="btn primary" id="copy-svg" type="button">Copy SVG</button>
+          <button class="btn" id="copy-text" type="button">Copy text</button>
+          <span class="muted small" id="copied" role="status"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="has-mark" aria-labelledby="h-ex">
+    <sym-mark piece="petals" phase="0.5" form="0.5" bind="scroll" opacity="0.08" size="560px" tone="accent" style="right:-140px;left:auto"></sym-mark>
+    <div class="wrap">
+      <p class="kicker">Templates</p>
+      <h2 id="h-ex">Six things to copy.</h2>
+      <p class="lede">Each one is a recipe from the pieces above. They take the accent you picked.</p>
+      <div class="ex-grid" id="examples"></div>
+    </div>
+  </section>
+</main>
+<footer class="has-mark">
+  <sym-mark piece="flake" phase="0.5" form="0.5" bind="scroll" opacity="0.10" size="420px" tone="accent"></sym-mark>
+  <div class="wrap"><span>SymboLang 0.6. Made by Wakaru. <a href="downloads.html">Older versions</a></span></div>
+</footer>
+<script type="module" src="js/pieces.js"></script>
+</body>
+</html>

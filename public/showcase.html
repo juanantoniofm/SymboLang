@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SymboLang showcase</title>
+<meta name="description" content="A variable font of marks. Two axes, Phase and Form, driven live by scroll.">
+<meta name="color-scheme" content="dark">
+<link rel="preload" href="fonts/SymbolLang.ttf" as="font" type="font/ttf" crossorigin>
+<script src="js/theme.js"></script>
+<link rel="stylesheet" href="css/showcase.css">
+<script type="module" src="js/sym-mark.js"></script>
+<script type="module" src="js/showcase.js"></script>
+</head>
+<body>
+<a class="skip" href="#close">Skip to the end</a>
+
+<header class="nav">
+  <a class="nav-brand" href="index.html">SymboLang <small>0.6</small></a>
+  <nav aria-label="Moments">
+    <a href="#form">Form</a>
+    <a href="#phase">Phase</a>
+    <a href="#glyphs">Glyph mask</a>
+    <a href="#pattern">Pattern</a>
+    <a href="#blend">Blend</a>
+    <a href="#chapters">Chapters</a>
+    <a href="#set">Set</a>
+  </nav>
+  <a class="nav-pieces" href="pieces.html">Pieces</a>
+  <a class="nav-cta" href="playground.html">Playground</a>
+  <span class="nav-theme" data-theme-slot></span>
+  <div class="nav-bar" aria-hidden="true"></div>
+</header>
+
+<main>
+
+<!-- 1. Form on the real font. Emblems ignore Phase, they only move on Form. -->
+<section class="moment hero" id="form" data-pin data-fx="form" data-static=".05,.5,.95">
+  <div class="stage">
+    <div class="copy hero-copy">
+      <h1>Two axes. Nothing else.</h1>
+      <p>I draw marks as a font. One axis says how much is happening, the other says what it looks like.</p>
+      <a class="btn" href="playground.html">Open the playground</a>
+    </div>
+    <div class="art glyphs" role="img" aria-label="Three emblem glyphs from the font changing shape as Form goes from 100 to 900">
+      <span class="sym g" style="--m:100">&#x014F;</span>
+      <span class="sym g" style="--m:100">&#x00F8;</span>
+      <span class="sym g g3" style="--m:100">&#x01A1;</span>
+    </div>
+    <p class="readout"><span>Form</span> <b data-out="m">100</b></p>
+  </div>
+</section>
+
+<!-- 2. Phase, then Form. A real glyph and two geometry pieces share the same numbers. -->
+<section class="moment" id="phase" data-pin data-fx="phase" data-static=".1,.5,.95">
+  <div class="stage phase-stage">
+    <div class="art trio" role="img" aria-label="Three marks, one from the font and two drawn from geometry, changing first with Phase then with Form">
+      <figure><span class="sym g2" style="--w:100;--m:100">&#xE104;</span><figcaption>Bud A, in the font</figcaption></figure>
+      <figure><svg viewBox="-100 -100 200 200"><path data-piece="budA" fill="currentColor"/></svg><figcaption>Bud A, geometry</figcaption></figure>
+      <figure><svg viewBox="-100 -100 200 200"><path data-piece="seal" fill="currentColor"/></svg><figcaption>Seal, geometry</figcaption></figure>
+    </div>
+    <div class="copy phase-copy">
+      <h2>Phase first. Then Form.</h2>
+      <p>Phase is how much is happening. Form is character. There is no third axis. I checked twice.</p>
+      <p class="readout"><span>Phase</span> <b data-out="p">100</b> <span>Form</span> <b data-out="f">100</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 3. The font as a mask on a photo. 12 emblems, real text, background-clip. -->
+<section class="moment" id="glyphs" data-pin data-fx="gmask" data-static=".1,.55,1">
+  <div class="stage gm-stage">
+    <div class="copy gm-copy">
+      <h2>The font is the mask.</h2>
+      <p>Twelve emblems set as text. The photo is the text fill. Scroll moves Form and the dunes show through different shapes.</p>
+      <p class="readout"><span>Form</span> <b data-out="m">100</b></p>
+    </div>
+    <div class="art gm-art" role="img" aria-label="Twelve round emblem glyphs set in the font, filled with a photo of sand dunes">
+      <div class="field" aria-hidden="true"><span>&#x00F2;</span><span>&#x00F3;</span><span>&#x00F4;</span><span>&#x00F6;</span><span>&#x01D2;</span><span>&#x0153;</span><span>&#x00F5;</span><span>&#x00F8;</span><span>&#x014D;</span><span>&#x014F;</span><span>&#x0151;</span><span>&#x01A1;</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. A photo seen through the pattern with the largest covering and delta: cubes. -->
+<section class="moment" id="pattern" data-pin data-fx="pattern" data-static=".08,.45,1">
+  <div class="stage full">
+    <svg class="art bleed" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Two hands tuning a violin, shown through a field of cubes that grows as you scroll">
+      <defs>
+        <mask id="pt-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="1000">
+          <rect width="1600" height="1000" fill="#000"/>
+          <g transform="translate(800 500) scale(4.05)"><path data-piece="cubes" fill="#fff"/></g>
+        </mask>
+      </defs>
+      <rect width="1600" height="1000" fill="#12151a"/>
+      <image class="bw" href="imgs/showcase/3-hands.jpg" width="1600" height="1000" preserveAspectRatio="xMidYMid slice" style="filter:grayscale(1) brightness(.7)" opacity=".5"/>
+      <image href="imgs/showcase/3-hands.jpg" width="1600" height="1000" preserveAspectRatio="xMidYMid slice" mask="url(#pt-mask)"/>
+    </svg>
+    <div class="copy over">
+      <h2>A photo, seen through cubes.</h2>
+      <p>I measured six patterns. Cubes cover 96 percent at full Form and 0 at rest. The picture is the pattern.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Same trick, three ways. Same photo, own progress per tile. -->
+<section class="moment flow" id="blend">
+  <div class="stage blend-stage">
+    <div class="copy blend-copy">
+      <h2>Same trick, three ways.</h2>
+      <p>One photo, in colour and in grey. A pattern decides which one you see.</p>
+    </div>
+    <div class="tiles">
+      <figure class="tile" data-fx="bA" data-static=".1,.5,1">
+        <svg class="art" viewBox="-200 -130 400 260" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A violin tuning photo in grey, with colour showing through cubes">
+          <defs><mask id="bA-m" maskUnits="userSpaceOnUse" x="-200" y="-130" width="400" height="260"><rect x="-200" y="-130" width="400" height="260" fill="#000"/><path data-piece="cubes" fill="#fff"/></mask></defs>
+          <image href="imgs/showcase/3-hands.jpg" x="-200" y="-130" width="400" height="260" preserveAspectRatio="xMidYMid slice" style="filter:grayscale(1)"/>
+          <image href="imgs/showcase/3-hands.jpg" x="-200" y="-130" width="400" height="260" preserveAspectRatio="xMidYMid slice" mask="url(#bA-m)"/>
+        </svg>
+        <figcaption><b>Reveal.</b> Colour through cubes, over a grey copy.</figcaption>
+      </figure>
+      <figure class="tile" data-fx="bB" data-static=".1,.5,1">
+        <svg class="art" viewBox="-200 -130 400 260" preserveAspectRatio="xMidYMid slice" role="img" aria-label="The same photo, grey fading to colour through a soft moving tessera mask">
+          <defs>
+            <filter id="bB-blur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="7"/></filter>
+            <mask id="bB-m" maskUnits="userSpaceOnUse" x="-200" y="-130" width="400" height="260"><rect x="-200" y="-130" width="400" height="260" fill="#000"/><g filter="url(#bB-blur)"><path data-piece="tessera" fill="#fff"/></g></mask>
+          </defs>
+          <image href="imgs/showcase/3-hands.jpg" x="-200" y="-130" width="400" height="260" preserveAspectRatio="xMidYMid slice" style="filter:grayscale(1)"/>
+          <image href="imgs/showcase/3-hands.jpg" x="-200" y="-130" width="400" height="260" preserveAspectRatio="xMidYMid slice" mask="url(#bB-m)"/>
+        </svg>
+        <figcaption><b>Fade.</b> Grey to colour, through a blurred tessera.</figcaption>
+      </figure>
+      <figure class="tile" data-fx="bC" data-static=".1,.5,1">
+        <svg class="art" viewBox="-200 -130 400 260" preserveAspectRatio="xMidYMid slice" role="img" aria-label="The same photo in grey, with cubes in the accent colour blended over it">
+          <image href="imgs/showcase/3-hands.jpg" x="-200" y="-130" width="400" height="260" preserveAspectRatio="xMidYMid slice" style="filter:grayscale(1)"/>
+          <path data-piece="cubes" class="blendpath"/>
+        </svg>
+        <figcaption><b>Blend.</b> Cubes in accent, mix-blend-mode color.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Seal as chapters: six chapters, two circles of twelve lit per chapter. -->
+<section class="moment chapters" id="chapters" data-chapters>
+  <sym-mark piece="petals" phase="0.5" form="0.5" bind="scroll" bind-form="scroll" opacity="0.07" size="900px" tone="accent" class="bg-petals"></sym-mark>
+  <div class="ch-wrap">
+    <aside class="marker" aria-label="Chapter progress">
+      <svg viewBox="-100 -100 200 200" aria-hidden="true"><path data-piece="seal" class="acc"/></svg>
+      <p class="marker-n"><b data-out="n">1</b> / 6</p>
+      <p class="marker-t" data-out="t">Why</p>
+    </aside>
+    <div class="ch-list">
+      <h2 class="ch-title">Six short chapters.</h2>
+      <article class="ch" data-title="Why"><h3>Why</h3><p>I wanted a font that does more than spell. Marks that grow, tighten and round off.</p></article>
+      <article class="ch" data-title="Axes"><h3>Axes</h3><p>Two axes. Phase is how much is happening. Form is character. Weight is not an axis.</p></article>
+      <article class="ch" data-title="Hex"><h3>Hex</h3><p>Sixty degrees is the unit. Everything snaps to it, or breaks it on purpose.</p></article>
+      <article class="ch" data-title="Marks"><h3>Marks</h3><p>Fifteen primitives on ASCII letters, twelve emblems, fourteen pieces from U+E100 to U+E10D.</p></article>
+      <article class="ch" data-title="Masks"><h3>Masks</h3><p>Use a pattern or a glyph as a mask and a photo shows through it. Cubes cover the most.</p></article>
+      <article class="ch" data-title="Seal"><h3>Seal</h3><p>Twelve circles, two per chapter. That is the marker on this page. Download the font and break it.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- 7. The whole set. -->
+<section class="moment flow" id="set">
+  <div class="stage set-stage" data-fx="set" data-static=".65">
+    <div class="copy set-copy">
+      <h2>Fourteen pieces. Two sliders each.</h2>
+      <p>None of them has an opinion about weight.</p>
+    </div>
+    <ul class="art set" role="list" aria-label="The fourteen pieces">
+      <li><svg viewBox="-100 -100 200 200"><path data-piece="tether"/></svg><span>Tether</span></li>
+      <li><svg viewBox="-100 -100 200 200"><path data-piece="elbow"/></svg><span>Elbow</span></li>
+      <li><svg viewBox="-100 -100 200 200"><path data-piece="seal"/></svg><span>Seal</span></li>
+      <li><svg viewBox="-100 -100 200 200"><path data-piece="notch"/></svg><span>Notch</span></li>
+      <li><svg viewBox="-100 -100 200 200"><path data-piece="budA"/></svg><span>Bud A</span></li>
+      <li><svg viewBox="-100 -100 200 200"><path data-piece="budB"/></svg><span>Bud B</span></li>
+      <li><svg viewBox="-100 -100 200 200"><path data-piece="fold"/></svg><span>Fold</span></li>
+      <li><svg viewBox="-100 -100 200 200"><path data-piece="chain"/></svg><span>Chain</span></li>
+      <li><svg viewBox="-100 -100 200 200"><path data-piece="chainR"/></svg><span>Chain turn</span></li>
+      <li><svg viewBox="-100 -100 200 200"><path data-piece="petals"/></svg><span>Petals</span></li>
+      <li><svg viewBox="-100 -100 200 200"><path data-piece="kaleido"/></svg><span>Kaleido</span></li>
+      <li><svg viewBox="-100 -100 200 200"><path data-piece="rings"/></svg><span>Ripples</span></li>
+      <li><svg viewBox="-100 -100 200 200"><path data-piece="flake"/></svg><span>Flake</span></li>
+      <li><svg viewBox="-100 -100 200 200"><path data-piece="drift"/></svg><span>Drift</span></li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer class="close" id="close">
+  <sym-mark piece="flake" phase="0.5" form="0.5" bind="scroll" bind-form="scroll" opacity="0.14" size="640px" tone="accent" class="bg-flake"></sym-mark>
+  <h2>That is all of it.</h2>
+  <p>I drew all of it, then redrew most of it. Try the sliders yourself.</p>
+  <div class="close-links">
+    <a class="btn" href="playground.html">Open the playground</a>
+    <a class="link" href="downloads.html">Downloads</a>
+  </div>
+</footer>
+
+</body>
+</html>

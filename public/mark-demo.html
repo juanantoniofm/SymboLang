@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sym-mark demo</title>
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="css/site.css">
+<script type="module" src="js/sym-mark.js"></script>
+<style>
+  .stage { position: relative; isolation: isolate; overflow: hidden; }
+  .grid20 { display: grid; grid-template-columns: repeat(5, 1fr); gap: .6rem; margin-top: 2rem; }
+  .cell { position: relative; isolation: isolate; aspect-ratio: 1; background: var(--panel); border: 1px solid var(--line); overflow: hidden; }
+  .cell sym-mark { --sym-size: 88%; }
+  .cell span { position: absolute; left: .5rem; bottom: .4rem; font: .72rem/1 ui-monospace, monospace; color: var(--muted); }
+  .bg { min-height: 90vh; display: flex; align-items: center; }
+  .bg .wrap { position: relative; }
+  .readout { font: .85rem/1.5 ui-monospace, monospace; color: var(--muted); }
+  .readout b { color: var(--text); font-weight: 600; }
+  .legi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1.5rem; }
+  .legi .box { position: relative; isolation: isolate; overflow: hidden; background: var(--ground); border: 1px solid var(--line); padding: 1.4rem; }
+  .legi .box p { margin: 0 0 .6rem; }
+  .legi .box p.m { color: var(--muted); font-size: .95rem; }
+  .legi sym-mark { --sym-size: 120%; }
+  .foot { position: relative; isolation: isolate; overflow: hidden; padding: 7rem 0 4rem; border-top: 1px solid var(--line); }
+  .spacer { height: 40vh; }
+  @media (max-width: 820px) {
+    .grid20 { grid-template-columns: repeat(2, 1fr); }
+    .legi { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#foot">Skip to the footer</a>
+<header class="top"><a class="brand" href="index.html">SymboLang</a><nav><a href="showcase.html">Showcase</a><a href="mark-demo.html" aria-current="page">Marks</a></nav></header>
+
+<main>
+<section class="hero stage" style="min-height:70vh">
+  <sym-mark piece="flake" bind="pointer" phase="0.5" form="0.5" opacity="0.14" size="min(760px,120vw)" loop></sym-mark>
+  <div class="wrap">
+    <p class="kicker">Component</p>
+    <h1>sym-mark</h1>
+    <p class="lede">A soft mark behind text, made of one piece of the font. It moves while you scroll. This one follows your pointer and breathes.</p>
+    <p class="muted">Twenty pieces, one tag, no dependencies. The body text stays above 4.5 to 1.</p>
+    <pre class="muted" style="font:.85rem/1.5 ui-monospace,monospace;background:var(--panel);border:1px solid var(--line);padding:1rem;overflow:auto;max-width:42rem">&lt;script type="module" src="js/sym-mark.js"&gt;&lt;/script&gt;
+&lt;sym-mark piece="flake" bind="scroll"
+          opacity="0.1" size="480px" tone="accent"&gt;&lt;/sym-mark&gt;</pre>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">All twenty</p>
+    <h2>Every piece, one pair of sliders</h2>
+    <p class="muted">Static marks, opacity 0.5 so you can see them. Phase and Form are the same two axes as the font.</p>
+    <div class="sliders">
+      <div class="ctl"><label for="ph">Phase <output id="phO">50</output></label><input id="ph" type="range" min="0" max="100" value="50"></div>
+      <div class="ctl"><label for="fm">Form <output id="fmO">50</output></label><input id="fm" type="range" min="0" max="100" value="50"></div>
+    </div>
+    <div class="grid20" id="grid"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">Legibility</p>
+    <h2>Text over a mark</h2>
+    <p class="muted">Same text, flake at 0.08, 0.12 and 0.15. Ratios are the worst case, text over a fully covered pixel, measured live from the computed colours.</p>
+    <div class="legi" id="legi"></div>
+  </div>
+</section>
+
+<div class="spacer" aria-hidden="true"></div>
+
+<section class="stage bg">
+  <sym-mark piece="petals" bind="scroll" bind-form="scroll" phase="0.5" form="0.5" opacity="0.1" size="min(900px,130vw)"></sym-mark>
+  <div class="wrap">
+    <p class="kicker">Section background: petals</p>
+    <h2>Phase and Form follow the scroll</h2>
+    <p class="lede">The sweep happens while the section sits in the middle of the screen. At the edges it stays put, so nothing important moves out of sight.</p>
+    <p class="muted">Petals open as you scroll down. Size 900px, opacity 0.10, accent tone.</p>
+  </div>
+</section>
+
+<section class="stage bg">
+  <sym-mark piece="kaleido" bind="scroll" phase="0.5" form="0.4" opacity="0.12" size="min(860px,130vw)" tone="text"></sym-mark>
+  <div class="wrap">
+    <p class="kicker">Section background: kaleido</p>
+    <h2>Same tag, another piece, text tone</h2>
+    <p class="lede">tone="text" uses the colour of the surrounding text instead of the accent.</p>
+    <p class="muted">Kaleido, scroll bound on Phase only. Opacity 0.12.</p>
+  </div>
+</section>
+
+<section class="stage bg">
+  <sym-mark piece="tessera" bind="scroll" phase="0.5" form="0.5" opacity="0.08" size="1100px" style="--accent:#8fb8f0"></sym-mark>
+  <div class="wrap">
+    <p class="kicker">Pattern as a ground</p>
+    <h2>Patterns work too</h2>
+    <p class="lede">The accent comes from the page, so a project colour re-tints every mark at once.</p>
+    <p class="muted">Tessera at 0.08 with a different --accent on the element.</p>
+  </div>
+</section>
+
+<section class="stage bg">
+  <sym-mark piece="rings" bind="scroll" phase="0.5" form="0.5" opacity="0.12" size="min(720px,120vw)" tone="#e8604a" style="left:auto;right:-8%;transform:translateY(-50%)"></sym-mark>
+  <div class="wrap">
+    <p class="kicker">Placement</p>
+    <h2>Move it with plain CSS</h2>
+    <p class="lede">The defaults have zero specificity. Override left, right, top or transform on the tag and that is it.</p>
+    <p class="muted">Ripples, hex tone, pushed to the right edge.</p>
+  </div>
+</section>
+</main>
+
+<footer class="foot" id="foot">
+  <sym-mark piece="flake" bind="scroll" bind-form="scroll" phase="0.5" form="0.5" opacity="0.1" size="min(820px,130vw)" style="top:60%"></sym-mark>
+  <sym-mark piece="petals" bind="scroll" phase="0.3" form="0.7" opacity="0.07" size="min(520px,90vw)" style="left:15%;top:35%"></sym-mark>
+  <div class="wrap" style="display:block">
+    <p class="kicker">Footer</p>
+    <p class="lede">Flake and petals, both on scroll. The footer text sits on top at full contrast.</p>
+    <p class="muted">Made by Wakaru. Reduced motion freezes every mark at its base values.</p>
+    <p class="readout" id="stat"></p>
+  </div>
+</footer>
+
+<script type="module">
+  import { pieces } from "./js/symbolang-geo.js";
+  const ids = Object.keys(pieces);
+  const grid = document.getElementById("grid");
+  for (const id of ids) {
+    const c = document.createElement("div");
+    c.className = "cell";
+    c.innerHTML = `<sym-mark piece="${id}" phase="0.5" form="0.5" opacity="0.5" size="88%"></sym-mark><span>${id}</span>`;
+    grid.append(c);
+  }
+  const ph = document.getElementById("ph"), fm = document.getElementById("fm");
+  const apply = () => {
+    document.getElementById("phO").textContent = ph.value;
+    document.getElementById("fmO").textContent = fm.value;
+    for (const m of grid.querySelectorAll("sym-mark")) {
+      m.setAttribute("phase", ph.value / 100);
+      m.setAttribute("form", fm.value / 100);
+    }
+  };
+  ph.addEventListener("input", apply);
+  fm.addEventListener("input", apply);
+
+  // Legibility boxes.
+  const legi = document.getElementById("legi");
+  for (const o of [0.08, 0.12, 0.15]) {
+    const b = document.createElement("div");
+    b.className = "box";
+    b.innerHTML = `<sym-mark piece="flake" phase="0.6" form="0.5" opacity="${o}" size="120%"></sym-mark>
+      <p><strong>Opacity ${o}</strong></p>
+      <p>Body text over the mark. The quick brown fox jumps over the lazy dog, and nothing in the way of the letters.</p>
+      <p class="m">Muted text over the mark. Smaller, dimmer, still readable.</p>
+      <p class="readout" data-o="${o}"></p>`;
+    legi.append(b);
+  }
+  const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const rgb = (s) => (s.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+  const mix = (a, b, t) => a.map((v, i) => v * (1 - t) + b[i] * t);
+  addEventListener("load", () => {
+    const cs = getComputedStyle(document.documentElement);
+    const hex = (h) => [1, 3, 5].map((i) => parseInt(h.trim().slice(i, i + 2), 16));
+    const ground = hex(cs.getPropertyValue("--ground")), acc = hex(cs.getPropertyValue("--accent"));
+    const text = hex(cs.getPropertyValue("--text")), muted = hex(cs.getPropertyValue("--muted"));
+    let worst = 99;
+    for (const r of document.querySelectorAll("[data-o]")) {
+      const bg = mix(ground, acc, +r.dataset.o);
+      const a = ratio(text, bg), b = ratio(muted, bg);
+      worst = Math.min(worst, a, b);
+      r.innerHTML = `body <b>${a.toFixed(1)}:1</b> &middot; muted <b>${b.toFixed(1)}:1</b>`;
+    }
+    document.getElementById("stat").textContent = `Lowest ratio on this page: ${worst.toFixed(1)}:1. Marks on screen: ${document.querySelectorAll("sym-mark").length}.`;
+  });
+</script>
+</body>
+</html>

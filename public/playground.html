@@ -1,190 +1,96 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="dark">
-
+<!doctype html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>SymbolLang · Logo Playground</title>
-  <link rel="stylesheet" href="css/shared.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SymboLang · Playground</title>
+  <meta name="description" content="Compose with SymboLang: pieces, patterns, emblems, letters and photos on a hex lattice. Export as SVG or PNG.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/site.css">
   <link rel="stylesheet" href="css/playground.css">
+  <script src="js/theme.js"></script>
 </head>
-
-<body>
-
-  <nav class="site-nav">
-    <div class="nav-left">
-      <a href="index.html" class="nav-brand">SymbolLang</a>
-      <a href="index.html">Home</a>
-      <a href="about.html">About</a>
-      <a href="sample_catalog.html">Characters</a>
-      <a href="sample_brand_vocab.html">Compositions</a>
-      <a href="sample_packaging.html">Packaging</a>
-      <a href="playground.html" class="active">Playground</a>
-    </div>
-    <div class="nav-right">
-      <a href="downloads.html" class="nav-download">Download</a>
-      <a href="https://github.com/juanantoniofm/SymboLang.git" target="_blank" rel="noopener" class="nav-github"
-        aria-label="GitHub"><img class="icon-dark" src="icons/GitHub_Invertocat_White.svg" alt="GitHub"><img
-          class="icon-light" src="icons/GitHub_Invertocat_Black.svg" alt="GitHub"></a>
-      <button id="theme-toggle" aria-label="Toggle theme">◐</button>
-    </div>
+<body class="app">
+<a class="skip" href="#cv-wrap">Skip to canvas</a>
+<header class="top">
+  <a class="brand" href="index.html">SymboLang</a>
+  <nav aria-label="Main">
+    <a href="pieces.html">Pieces</a>
+    <a href="playground.html" aria-current="page">Playground</a>
+    <a href="showcase.html">Showcase</a>
+    <a class="dl" href="index.html#get">Get it</a>
+    <span data-theme-slot></span>
   </nav>
+</header>
 
-  <div class="pg-layout">
+<div class="bar" role="toolbar" aria-label="Composition tools">
+  <button class="tb narrow-only" id="b-shelf" type="button" aria-controls="shelf" aria-expanded="false">Add</button>
+  <label class="sr" for="name">Composition name</label>
+  <input class="tb name" id="name" type="text" maxlength="60" value="Untitled" autocomplete="off">
+  <span class="sep"></span>
+  <button class="tb" id="b-undo" type="button" title="Undo (Ctrl/Cmd Z)">Undo</button>
+  <button class="tb" id="b-redo" type="button" title="Redo (Ctrl/Cmd Shift Z)">Redo</button>
+  <span class="sep"></span>
+  <button class="tb" id="b-snap" type="button" aria-pressed="true" title="Snap to the lattice and to other pieces' ends">Snap</button>
+  <button class="tb" id="b-grid" type="button" aria-pressed="true" title="Show the hex lattice">Lattice</button>
+  <span class="sep"></span>
+  <details class="menu" id="m-start"><summary class="tb">Starters</summary><div class="pop" id="pop-start"></div></details>
+  <button class="tb" id="b-surprise" type="button">Surprise me</button>
+  <button class="tb" id="b-clear" type="button">Clear</button>
+  <span class="sep"></span>
+  <button class="tb" id="b-share" type="button">Copy link</button>
+  <details class="menu" id="m-export"><summary class="tb primary">Export</summary>
+    <div class="pop">
+      <button type="button" data-ex="svg">Download SVG</button>
+      <button type="button" data-ex="png">Download PNG (2x)</button>
+      <button type="button" data-ex="copy-svg">Copy SVG</button>
+      <button type="button" data-ex="copy-html">Copy HTML + CSS</button>
+    </div>
+  </details>
+  <span class="status" id="status" role="status" aria-live="polite"></span>
+</div>
 
-    <!-- ── Left: logo list ── -->
-    <aside class="logo-list-panel" id="logo-list-panel">
-      <div class="list-header">
-        <span class="list-header-label">Logos</span>
-        <button class="btn-icon" id="btn-new-logo" title="New logo">+</button>
-      </div>
-      <div class="logo-list" id="logo-list">
-        <!-- injected by JS -->
-      </div>
-    </aside>
+<div class="ws">
+  <aside class="shelf" id="shelf" aria-label="Shelf">
+    <div class="tabs" role="tablist" aria-label="Shelf sections">
+      <button type="button" role="tab" id="t-add" aria-selected="true" aria-controls="p-add">Add</button>
+      <button type="button" role="tab" id="t-saved" aria-selected="false" aria-controls="p-saved">Saved</button>
+      <button type="button" class="narrow-only close" id="b-shelf-close">Close</button>
+    </div>
+    <div class="tabpanel" id="p-add" role="tabpanel" aria-labelledby="t-add">
+      <h2>Pieces</h2><div class="grid g5" id="sh-pieces"></div>
+      <h2>Patterns</h2><div class="grid g3" id="sh-patterns"></div>
+      <h2>Emblems <span class="muted">font</span></h2><div class="grid g6" id="sh-emb"></div>
+      <h2>Letters <span class="muted">font</span></h2><div class="grid g6" id="sh-letters"></div>
+      <h2>Text</h2>
+      <form class="row" id="f-text"><label class="sr" for="in-text">Text to add</label><input id="in-text" type="text" maxlength="60" placeholder="Type, then add" autocomplete="off"><button type="submit" class="tb">Add</button></form>
+      <p class="hint">Set in the font where it has the letters, a plain face elsewhere.</p>
+      <h2>Shapes</h2><div class="row"><button type="button" class="tb" id="add-panel">Panel</button></div>
+      <h2>Photo <span class="muted">stays on your computer</span></h2>
+      <div class="grid g3" id="sh-photos"></div>
+      <label class="tb filebtn">Choose a photo…<input type="file" id="in-photo" accept="image/*"></label>
+    </div>
+    <div class="tabpanel" id="p-saved" role="tabpanel" aria-labelledby="t-saved" hidden>
+      <div class="row"><button type="button" class="tb" id="c-new">New</button><button type="button" class="tb" id="c-dup">Duplicate</button><button type="button" class="tb" id="c-del">Delete</button></div>
+      <ul class="comps" id="comps"></ul>
+      <p class="hint">Compositions are kept in this browser. Rename with the name field above.</p>
+    </div>
+  </aside>
 
-    <!-- ── Center: editor ── -->
-    <main class="editor-panel" id="editor-panel">
+  <main class="stage" id="cv-wrap">
+    <div class="cv-box" id="cvbox">
+      <svg id="cv" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="application" aria-label="Composition canvas. Tab to an item, arrow keys move it."></svg>
+    </div>
+    <p class="keys">Drag to move. Handles rotate (Shift: 60 degrees) and scale. Arrows nudge (Shift: one lattice step). Del removes. [ and ] (or PageDown/PageUp) move a layer back and forward, Home/End to the back or front. Ctrl/Cmd Z undoes.</p>
+  </main>
 
-      <div class="editor-empty" id="editor-empty">
-        <div class="empty-icon sym" style="font-size:48px;font-variation-settings:'wght' 500,'MORF' 900;color:var(--color-dimmer)">H</div>
-        <p>Select a logo or create a new one</p>
-      </div>
-
-      <div class="editor-content" id="editor-content">
-
-        <div class="editor-topbar">
-          <div class="editor-name-wrap">
-            <div class="editor-name" id="editor-name" contenteditable="true" spellcheck="false">—</div>
-            <div class="editor-formula" id="editor-formula">—</div>
-          </div>
-          <button class="btn-icon btn-delete-logo" id="btn-delete-logo" title="Delete logo">✕</button>
-        </div>
-
-        <div class="editor-canvas-wrap">
-          <div class="card-canvas" id="editor-canvas">
-            <!-- layers injected by JS -->
-          </div>
-        </div>
-
-        <section class="editor-section">
-          <div class="section-header">
-            <span class="section-label">Layers</span>
-          </div>
-          <div class="layer-list" id="layer-list">
-            <!-- layer rows injected by JS -->
-          </div>
-          <div class="layer-list-footer">
-            <button class="btn-add-layer" id="btn-add-layer">+ Add Layer</button>
-            <div class="char-picker" id="char-picker" hidden>
-              <!-- char buttons injected by JS -->
-            </div>
-          </div>
-        </section>
-
-        <section class="editor-section editor-export">
-          <div class="section-label">Export</div>
-          <div class="export-btns">
-            <button class="btn-export" id="btn-export-html" title="Copy as standalone HTML+CSS snippet">HTML + CSS</button>
-            <button class="btn-export" id="btn-export-svg" title="Download as SVG with embedded font">SVG</button>
-            <button class="btn-export" id="btn-export-png" title="Download as PNG (2×)">PNG</button>
-          </div>
-          <div class="export-feedback" id="export-feedback"></div>
-        </section>
-
-      </div>
-    </main>
-
-    <!-- ── Right: layer controls ── -->
-    <aside class="ctrl-panel" id="ctrl-panel">
-      <div class="panel-head">Layer Controls</div>
-
-      <div class="panel-palette">
-        <span class="pal-token" style="background:var(--color-accent)"    title="Accent"></span>
-        <span class="pal-token" style="background:var(--color-accent2)"   title="Accent 2"></span>
-        <span class="pal-token" style="background:var(--color-ink)"       title="Ink"></span>
-        <span class="pal-token" style="background:var(--color-dim)"       title="Dim"></span>
-        <span class="pal-token" style="background:var(--color-bg);border:1px solid var(--color-border)" title="BG"></span>
-        <span class="pal-token" style="background:var(--color-panel);border:1px solid var(--color-border)" title="Panel"></span>
-        <span class="pal-token" style="background:var(--color-slide,#ecedf2)" title="Slide"></span>
-      </div>
-
-      <div class="panel-hint" id="panel-hint">
-        <div class="hint-glyph sym" style="font-variation-settings:'wght' 500,'MORF' 900;color:var(--color-dimmer)">H</div>
-        <p>Select a layer to edit</p>
-      </div>
-
-      <div class="panel-controls" id="panel-controls">
-        <div class="panel-preview-row">
-          <div class="panel-preview-box">
-            <span class="sym" id="panel-glyph">H</span>
-          </div>
-          <div class="panel-meta">
-            <div class="panel-layer-label" id="panel-layer-label">—</div>
-            <div class="panel-logo-name" id="panel-logo-name">—</div>
-          </div>
-        </div>
-
-        <div class="ctrl-group">
-          <div class="ctrl-label">Phase <code class="axis-tag">wght</code></div>
-          <div class="ctrl-row">
-            <input type="range" id="ctrl-wght" min="100" max="900" step="1" value="500">
-            <output id="val-wght">500</output>
-          </div>
-        </div>
-
-        <div class="ctrl-group">
-          <div class="ctrl-label">Form <code class="axis-tag">MORF</code></div>
-          <div class="ctrl-row">
-            <input type="range" id="ctrl-morf" min="100" max="900" step="1" value="500">
-            <output id="val-morf">500</output>
-          </div>
-        </div>
-
-        <div class="ctrl-group">
-          <div class="ctrl-label">Size</div>
-          <div class="ctrl-row">
-            <input type="range" id="ctrl-size" min="20" max="200" step="2" value="96">
-            <output id="val-size">96px</output>
-          </div>
-        </div>
-
-        <div class="ctrl-group">
-          <div class="ctrl-label">Rotation</div>
-          <div class="ctrl-row">
-            <input type="range" id="ctrl-rotation" min="-180" max="180" step="1" value="0">
-            <output id="val-rotation">0°</output>
-          </div>
-        </div>
-
-        <div class="ctrl-group">
-          <div class="ctrl-label">Color</div>
-          <div class="color-picker" id="color-picker">
-            <button class="color-btn" data-color="ink"><span class="color-swatch ink-swatch"></span>Ink</button>
-            <button class="color-btn" data-color="glyph"><span class="color-swatch glyph-swatch"></span>Glyph</button>
-            <button class="color-btn" data-color="accent"><span class="color-swatch accent-swatch"></span>Accent</button>
-            <button class="color-btn" data-color="accent2"><span class="color-swatch accent2-swatch"></span>Accent 2</button>
-            <button class="color-btn" data-color="dim"><span class="color-swatch dim-swatch"></span>Dim</button>
-            <button class="color-btn" data-color="dimmer"><span class="color-swatch dimmer-swatch"></span>Dimmer</button>
-          </div>
-        </div>
-
-        <div class="ctrl-group">
-          <div class="ctrl-label">Position</div>
-          <div class="pos-row">
-            <span class="pos-field">x <output id="val-x">0</output></span>
-            <span class="pos-field">y <output id="val-y">0</output></span>
-          </div>
-        </div>
-
-        <button class="btn-reset-layer" id="btn-reset-layer">Reset Layer</button>
-      </div>
-    </aside>
-
-  </div>
-
-  <script src="js/shared.js"></script>
-  <script src="js/palette.js"></script>
-  <script src="js/playground.js"></script>
+  <aside class="side" id="side" aria-label="Layers and properties">
+    <h2>Layers</h2>
+    <ol class="layers" id="layers" aria-label="Layers, top first"></ol>
+    <div id="insp"></div>
+  </aside>
+</div>
+<div class="scrim" id="scrim" hidden></div>
+<script type="module" src="js/playground.js"></script>
 </body>
-
 </html>

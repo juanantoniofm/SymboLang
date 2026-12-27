@@ -1,4 +1,4 @@
-# SymbolLang
+# SymboLang 0.6
 
 A parametric, two-axis variable TTF that encodes a 13-symbol visual language for systems, flows, and identities. Type a letter, get a glyph; move the sliders, change its state.
 
@@ -62,7 +62,7 @@ You can mix and match glyphs to create new ones.
 
 ## Status
 
-v5. Font and foundry script are stable and tested. The 3×3 master grid renders cleanly at all corners and interpolates smoothly in between. See `SPEC.md` for the pending items (notably: v5 preview HTML not yet rebuilt, and a few hand-tuned parameter tables that are brittle if new masters are added).
+Release 0.6. Licence to be decided. Font and foundry script are stable and tested. The 3×3 master grid renders cleanly at all corners and interpolates smoothly in between. See `SPEC.md` for the pending items (notably: v5 preview HTML not yet rebuilt, and a few hand-tuned parameter tables that are brittle if new masters are added).
 
 ## License
 
