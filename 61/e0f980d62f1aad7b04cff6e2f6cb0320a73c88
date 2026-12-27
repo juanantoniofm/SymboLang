@@ -1,0 +1,39 @@
+docs/design-rules/README.md
+  s_0840a391e9bbcb::t_5381c2698d6320 4,10,55-62
+docs/design-rules/STEERING.md
+  s_0840a391e9bbcb::t_deec3bb665abd0 14,20,23-35
+docs/design-rules/build.mjs
+  s_0840a391e9bbcb::t_a5d033c8bcbc9a 1-10
+docs/design-rules/decisions.md
+  s_0840a391e9bbcb::t_75f1256c87af5d 1-15
+docs/design-rules/rules.json
+  s_0840a391e9bbcb::t_6085bc8319d514 6-8,12-32,35-37,41-69,72-74,77-99,102-104,108-125,128-130,133-162,165-167,171-182,185-187,191-221,223-264,268-270,274-298,300-318,322-324,328-395,398-400,404-433,436-438,442-478,481-483,486-513,516-518,522-542,544-570,574-576,580-625,628-630,635-650,653-655,659-674,677-679,682-705,708-710,714-725,728-730,734-754,758-892
+docs/design-rules/rules.yaml
+  s_0840a391e9bbcb::t_81d56e2877c5ee 1-683
+docs/design-rules/run.sh
+  s_0840a391e9bbcb::t_8a81cc732a818e 2-6,9-13,15,17
+public/js/play2/gen.js
+  s_0840a391e9bbcb::t_ec100c9069b3ab 7,60-62,71-81
+public/js/play2/rules.js
+  s_0840a391e9bbcb::t_f2aca54f84301a 27-40,75,77-78,80,85,91,127,134
+public/js/play2/rules.json
+  s_0840a391e9bbcb::t_d18b0c7155128d 6-8,12-32,35-37,41-69,72-74,77-99,102-104,108-125,128-130,133-162,165-167,171-182,185-187,191-221,223-264,268-270,274-298,300-318,322-324,328-395,398-400,404-433,436-438,442-478,481-483,486-513,516-518,522-542,544-570,574-576,580-625,628-630,635-650,653-655,659-674,677-679,682-705,708-710,714-725,728-730,734-754,758-892
+public/js/play2/tests/engine.test.mjs
+  s_0840a391e9bbcb::t_cb636e549dfaab 152-196
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "61e0f980d62f1aad7b04cff6e2f6cb0320a73c88",
+  "prompts": {},
+  "sessions": {
+    "s_0840a391e9bbcb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "60924be5-3dcf-4fc6-9dc7-2a924ff16538",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "juanantoniofm <juanantoniofm.11@gmail.com>"
+    }
+  }
+}
