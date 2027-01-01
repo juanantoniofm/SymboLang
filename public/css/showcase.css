@@ -216,6 +216,7 @@ a { color: inherit; }
 .bg-flake { left: 80%; top: 50%; }
 .close h2 { font-size: clamp(2.4rem, 7vw, 6.5rem); }
 .close p { color: var(--muted); margin-top: 20px; max-width: 40ch; font-size: 1.15rem; }
+.close .privacy { margin-top: 48px; max-width: 70ch; font-size: .85rem; }
 .close-links { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; margin-top: 8px; }
 .close-links .link { margin-top: 28px; text-decoration: none; border-bottom: 1px solid var(--muted); padding-bottom: 2px; }
 .close-links .link:hover { border-color: var(--accent); }
