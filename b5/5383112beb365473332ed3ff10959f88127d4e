@@ -1,0 +1,29 @@
+public/downloads.html
+  s_dfcd6c63dd174d::t_f2ff94e4802589 10,37
+public/showcase.html
+  s_dfcd6c63dd174d::t_f2ff94e4802589 14,228
+public/playground.html
+  s_dfcd6c63dd174d::t_f2ff94e4802589 12,92
+public/css/showcase.css
+  s_dfcd6c63dd174d::t_f177cebe7b1e6e 219
+public/index.html
+  s_dfcd6c63dd174d::t_f2ff94e4802589 12,126
+public/pieces.html
+  s_dfcd6c63dd174d::t_f2ff94e4802589 13,76
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b55383112beb365473332ed3ff10959f88127d4e",
+  "prompts": {},
+  "sessions": {
+    "s_dfcd6c63dd174d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f5c17953-f870-4f83-bccf-53971a71e4d6",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "Anon <anonymous.user@mailservice.com>"
+    }
+  }
+}
