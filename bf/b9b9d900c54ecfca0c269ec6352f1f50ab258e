@@ -1,0 +1,19 @@
+docker-compose.yml
+  s_5ffb1480960ea6::t_c6913e924d07e1 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "bfb9b9d900c54ecfca0c269ec6352f1f50ab258e",
+  "prompts": {},
+  "sessions": {
+    "s_5ffb1480960ea6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_5ffb1480960ea6",
+        "model": "unknown"
+      },
+      "human_author": "juanantoniofm <juanantoniofm.11@gmail.com>"
+    }
+  }
+}
